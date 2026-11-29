@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ButtonLink, DueLabel, Eyebrow, EmptyState, formatDate, PriorityLabel, Progress, relativeDay, Section, TaskStatusIndicator, TextLink, timeAgo } from "@/components/ui";
+import { ButtonLink, DueLabel, EmptyState, formatDate, PriorityLabel, Progress, relativeDay, Section, TaskStatusIndicator, TextLink, timeAgo } from "@/components/ui";
 import { requirePrincipal } from "@/server/auth/session";
 import { HOME_TIMEZONE, homeDashboard, me, org } from "@/server/data";
 
@@ -43,36 +43,41 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
 
   return (
     <>
-      <header className="pb-12">
-        <Eyebrow>
-          {formatDate(d.today, { weekday: "long", day: "numeric", month: "long" })} · {o.name}
-        </Eyebrow>
-        <h1 className="mt-4 font-display text-[2.5rem] leading-[1.1] tracking-tight md:text-[3.25rem]">
-          {greeting(now)}, {first}.
-        </h1>
-        <p className="mt-4 max-w-[60ch] text-md text-muted">{summary}</p>
-      </header>
-
-      <nav aria-label="At a glance" className="mb-14 border-y border-line">
-        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-          {pulse.map((item, i) => (
-            <li key={item.label} className={i > 0 ? "lg:border-l lg:border-line" : undefined}>
-              <Link href={item.href} className="group block px-1 py-5 lg:px-6 lg:first:pl-0">
-                <span className={`block font-mono text-3xl tabular-nums ${item.alert ? "text-danger" : "text-ink"}`}>{item.value}</span>
-                <span className="mt-1 block text-sm text-muted group-hover:text-ink">{item.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <section aria-labelledby="greeting" className="mb-14 overflow-hidden rounded-xl bg-brand text-on-brand">
+        <div className="px-6 pb-8 pt-7 md:px-10 md:pt-9">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted">
+            <span>[{formatDate(d.today, { weekday: "long", day: "numeric", month: "long" })}]</span>
+            <span>{o.name} / today</span>
+          </div>
+          <h1 id="greeting" className="mt-8 font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.04em] text-on-brand md:text-[4.25rem]">
+            {greeting(now)}, <span className="text-highlight">{first}.</span>
+          </h1>
+          <p className="mt-4 max-w-[60ch] text-md text-on-brand-muted">{summary}</p>
+        </div>
+        <nav aria-label="At a glance" className="border-t border-brand-line">
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+            {pulse.map((item) => (
+              <li key={item.label} className="border-b border-brand-line sm:border-r last:border-r-0">
+                <Link href={item.href} className="group block px-6 py-6 md:px-10 lg:px-8">
+                  <span className="flex items-start gap-1 font-display text-[2.75rem] font-medium leading-none tracking-[-0.04em] tabular-nums text-highlight md:text-[3.5rem]">
+                    {item.value}
+                    {item.alert && <span className="mt-1 font-mono text-xs tracking-normal text-on-brand" aria-label="needs attention">●</span>}
+                  </span>
+                  <span className="mt-3 block font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted group-hover:text-on-brand">{item.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
 
       <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="flex flex-col gap-14 lg:col-span-7">
-          <Section label="Focus" action={<TextLink href={`${base}/tasks`}>All tasks</TextLink>}>
+          <Section label="Focus" index={1} action={<TextLink href={`${base}/tasks`}>All tasks</TextLink>}>
             {d.focus.length === 0 ? (
               <EmptyState>Nothing urgent, overdue or blocked. Use the time for the bigger things.</EmptyState>
             ) : (
-              <ol className="mt-1 divide-y divide-line rounded-lg bg-surface px-5 shadow-1">
+              <ol className="mt-1 divide-y divide-line rounded-xl bg-surface px-6 shadow-1">
                 {d.focus.map((t) => (
                   <li key={t.id} className="flex items-start gap-4 py-4">
                     <span className="pt-1"><TaskStatusIndicator status={t.status} hideLabel /></span>
@@ -93,7 +98,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
             )}
           </Section>
 
-          <Section label="Objectives" action={<TextLink href={`${base}/objectives`}>All objectives</TextLink>}>
+          <Section label="Objectives" index={2} action={<TextLink href={`${base}/objectives`}>All objectives</TextLink>}>
             {d.goals.length === 0 ? (
               <EmptyState>No active objectives yet. Set one from a workspace to see progress here.</EmptyState>
             ) : (
@@ -101,7 +106,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
                 {d.goals.map((g) => (
                   <li key={g.id} className="grid gap-3 py-5 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-8">
                     <div className="min-w-0">
-                      <p className="font-display text-lg leading-snug">{g.title}</p>
+                      <p className="font-display text-xl font-medium leading-snug tracking-[-0.02em]">{g.title}</p>
                       <p className="mt-1 text-sm text-muted">
                         {g.workspace_name}
                         {g.target_date && <> · by {formatDate(g.target_date, { day: "numeric", month: "short", year: "numeric" })}</>}
@@ -116,7 +121,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
         </div>
 
         <div className="flex flex-col gap-14 lg:col-span-5">
-          <Section label="Coming up">
+          <Section label="Coming up" index={3}>
             {d.upcoming.length === 0 ? (
               <EmptyState>No dates in the next 30 days.</EmptyState>
             ) : (
@@ -136,7 +141,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
             )}
           </Section>
 
-          <Section label="Workspaces" action={<TextLink href={`${base}/workspaces`}>Manage</TextLink>}>
+          <Section label="Workspaces" index={4} action={<TextLink href={`${base}/workspaces`}>Manage</TextLink>}>
             {d.spaces.length === 0 ? (
               <div className="py-4">
                 <EmptyState>No workspaces yet. A workspace is one business or business unit.</EmptyState>
@@ -159,7 +164,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
             )}
           </Section>
 
-          <Section label="Activity">
+          <Section label="Activity" index={5}>
             {d.activity.length === 0 ? (
               <EmptyState>Activity in this organisation will appear here.</EmptyState>
             ) : (

@@ -13,10 +13,10 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 export function buttonClass(variant: Variant = "primary", size: "sm" | "md" = "md") {
   return cx(
-    "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-(--oi-duration-fast) disabled:opacity-60 disabled:cursor-not-allowed",
-    size === "md" ? "min-h-10 px-4 text-sm" : "min-h-8 px-3 text-sm",
+    "inline-flex items-center justify-center gap-2 rounded-pill font-medium transition-colors duration-(--oi-duration-fast) disabled:opacity-60 disabled:cursor-not-allowed",
+    size === "md" ? "min-h-11 px-5 text-base" : "min-h-8 px-3.5 text-sm",
     variant === "primary" && "bg-action text-on-action hover:bg-action-hover",
-    variant === "secondary" && "border border-control bg-surface text-ink hover:bg-surface-muted",
+    variant === "secondary" && "border border-ink bg-transparent text-ink hover:bg-surface-muted",
     variant === "ghost" && "text-ink hover:bg-surface-muted",
     variant === "danger" && "text-danger hover:bg-surface-muted",
   );
@@ -30,7 +30,7 @@ export function ButtonLink({ variant = "secondary", size = "md", className, ...r
 
 /* ---------- Forms ---------- */
 export const controlClass =
-  "mt-1.5 block w-full min-h-10 rounded-sm border border-control bg-surface px-3 py-2 text-base text-ink placeholder:text-muted";
+  "mt-1.5 block w-full min-h-11 rounded-md border border-control bg-surface px-3 py-2 text-base text-ink placeholder:text-muted";
 export function Field({ label, optional, hint, className, children }: { label: string; optional?: boolean; hint?: string; className?: string; children: ReactNode }) {
   return (
     <label className={cx("block text-sm font-medium text-ink", className)}>
@@ -52,7 +52,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
     <header className="flex flex-col gap-6 pb-10 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[72ch]">
         {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
-        <h1 className="font-display text-3xl tracking-tight md:text-[2.25rem]">{title}</h1>
+        <h1 className="font-display text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] md:text-[3.5rem]">{title}</h1>
         {description && <p className="mt-3 text-md text-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-3">{actions}</div>}
@@ -61,12 +61,15 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 }
 
 /** A content group: mono label above a hairline rule. No card. */
-export function Section({ label, id, action, className, children }: { label: string; id?: string; action?: ReactNode; className?: string; children: ReactNode }) {
+export function Section({ label, index, id, action, className, children }: { label: string; index?: number; id?: string; action?: ReactNode; className?: string; children: ReactNode }) {
   const headingId = id ?? `s-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <section aria-labelledby={headingId} className={className}>
       <div className="flex min-h-8 items-end justify-between border-b border-line pb-3">
-        <h2 id={headingId} className="font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted">{label}</h2>
+        <h2 id={headingId} className="font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted">
+          {index !== undefined && <span aria-hidden="true" className="mr-2 text-ink">{String(index).padStart(2, "0")} /</span>}
+          {label}
+        </h2>
         {action}
       </div>
       <div className="pt-2">{children}</div>
@@ -134,8 +137,8 @@ export function Progress({ done, total, label }: { done: number; total: number; 
   const pct = Math.round((done / total) * 100);
   return (
     <div className="flex items-center gap-3">
-      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} of ${total} tasks done`} className="h-1 flex-1 overflow-hidden rounded-pill bg-line">
-        <div className="h-full rounded-pill bg-action" style={{ width: `${pct}%` }} />
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} of ${total} tasks done`} className="h-1.5 flex-1 overflow-hidden rounded-pill bg-line">
+        <div className="h-full rounded-pill bg-accent-ink" style={{ width: `${pct}%` }} />
       </div>
       <span className="font-mono text-xs tabular-nums text-muted">{done}/{total}</span>
     </div>

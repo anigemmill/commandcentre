@@ -124,5 +124,18 @@ describe.skipIf(!url)("tenancy and tasks: row level security", () => {
     expect(await as(ownerA, (tx) => tx`delete from public.objectives where id = ${objA} returning id`)).toEqual([{ id: objA }]);
     expect(await as(ownerA, (tx) => tx`select objective_id from public.tasks where id = ${t}`)).toEqual([{ objective_id: null }]);
   });
+
+  it("lets only owners and admins set their own organisation's brand colours", async () => {
+    const set = (u: string, org: string, hex = "#123456") =>
+      as(u, (tx) => tx`insert into public.org_brand (org_id, brand_hex, highlight_hex, updated_by) values (${org}, ${hex}, '#c6f36b', ${u})
+                       on conflict (org_id) do update set brand_hex = excluded.brand_hex, updated_by = excluded.updated_by returning org_id`);
+    await denied(set(memberA, A));
+    await denied(set(ownerB, A));
+    expect(await set(ownerA, A)).toEqual([{ org_id: A }]);
+    expect(await as(memberA, (tx) => tx`select brand_hex from public.org_brand`)).toEqual([{ brand_hex: "#123456" }]);
+    expect(await as(ownerB, (tx) => tx`select * from public.org_brand where org_id = ${A}`)).toEqual([]);
+    expect(await as(ownerB, (tx) => tx`update public.org_brand set brand_hex = '#000000' where org_id = ${A} returning org_id`)).toEqual([]);
+    await expect(set(ownerA, A, "red;}body{")).rejects.toThrow(/check constraint/);
+  });
 });
 

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { devIdentityEnabled } from "@/server/auth/dev-issuer";
 import { endSession, requirePrincipal, startDevSession } from "@/server/auth/session";
+import { resetOrgBrand, saveOrgBrand } from "@/server/data";
 import { createObjective, createTask, createWorkspace, deleteTask, devPersonExists, setObjectiveStatus, setTaskStatus } from "@/server/data";
 
 export type FormState = { error?: string; ok?: number } | undefined;
@@ -86,4 +87,21 @@ export async function deleteTaskAction(formData: FormData) {
   if (!taskId.success) return;
   await deleteTask(p.userId, taskId.data);
   revalidatePath("/orgs", "layout");
+}
+
+export async function saveBrandAction(_: FormState, formData: FormData): Promise<FormState> {
+  const p = await requirePrincipal();
+  const orgId = Id.safeParse(formData.get("org_id"));
+  if (!orgId.success) return { error: "Organisation not found" };
+  const r =
+    formData.get("intent") === "reset"
+      ? await resetOrgBrand(p.userId, orgId.data)
+      : await saveOrgBrand(p.userId, orgId.data, {
+          brand: String(formData.get("brand") ?? ""),
+          highlight: String(formData.get("highlight") ?? ""),
+          canvas: String(formData.get("canvas") ?? ""),
+        });
+  if ("error" in r) return { error: r.error };
+  revalidatePath(`/orgs/${orgId.data}`, "layout");
+  return { ok: Date.now() };
 }

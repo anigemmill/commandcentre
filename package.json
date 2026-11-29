@@ -27,7 +27,8 @@
     "test:db": "TEST_DATABASE_URL=${TEST_DATABASE_URL:-$(scripts/db-local.sh url)} vitest run src/server/db",
     "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/dev-seed.ts",
     "test:e2e": "node scripts/smoke-e2e.cjs",
-    "test:e2e:oauth": "node scripts/smoke-oauth.cjs"
+    "test:e2e:oauth": "node scripts/smoke-oauth.cjs",
+    "build:theme": "tsx scripts/build-theme-css.ts"
   },
   "dependencies": {
     "jose": "6.2.16",

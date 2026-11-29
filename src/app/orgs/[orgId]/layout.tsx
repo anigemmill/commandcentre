@@ -3,7 +3,8 @@ import { z } from "zod";
 import { signOut } from "@/app/actions";
 import { AppFrame } from "@/components/sidebar";
 import { requirePrincipal } from "@/server/auth/session";
-import { me, myOrgs, workspaces } from "@/server/data";
+import { themeCss } from "@/design/theme";
+import { me, myOrgs, orgBrand, workspaces } from "@/server/data";
 
 export default async function OrgLayout({ params, children }: { params: Promise<{ orgId: string }>; children: React.ReactNode }) {
   const p = await requirePrincipal();
@@ -12,9 +13,12 @@ export default async function OrgLayout({ params, children }: { params: Promise<
   const [person, orgs] = await Promise.all([me(p.userId), myOrgs(p.userId)]);
   const org = orgs.find((o) => o.id === orgId);
   if (!org || !person) notFound();
-  const spaces = await workspaces(p.userId, orgId);
+  const [spaces, brand] = await Promise.all([workspaces(p.userId, orgId), orgBrand(p.userId, orgId)]);
   return (
-    <AppFrame
+    <>
+      {/* This organisation's palette, generated from its brand colours (validated hex only). */}
+      <style dangerouslySetInnerHTML={{ __html: themeCss(brand) }} />
+      <AppFrame
       nav={{
         orgId,
         orgName: org.name,
@@ -25,9 +29,11 @@ export default async function OrgLayout({ params, children }: { params: Promise<
         workspaces: spaces.map((w) => ({ id: w.id, name: w.name })),
         signOut,
         devSession: p.via === "development",
+        canEditBrand: org.org_role === "owner" || org.org_role === "admin",
       }}
     >
       {children}
-    </AppFrame>
+      </AppFrame>
+    </>
   );
 }

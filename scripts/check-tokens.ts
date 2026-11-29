@@ -6,13 +6,15 @@
     - rgb()/hsl() colour literals
     - product-theme tokens used directly (var(--cc-*)), which bypass the semantic layer
   Exceptions: src/app/globals.css maps the semantic layer onto --cc-* and is allowed to reference
-  them; test files may contain colours as test data.
+  them; src/design/theme.ts is the theme engine (it generates tokens/command-centre.css and each
+  organisation's palette), so it holds colour values; test files may contain colours as test data.
 */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = "src";
 const ALLOW_CC_VARS = new Set(["src/app/globals.css"]);
+const COLOUR_SOURCES = new Set(["src/design/theme.ts"]);
 const RULES: [string, RegExp][] = [
   ["raw hex colour", /(?<![\w&])#[0-9a-fA-F]{3,8}\b/],
   ["rgb()/hsl() colour literal", /\b(?:rgba?|hsla?)\(\s*\d/],
@@ -36,6 +38,7 @@ for (const file of files(ROOT)) {
       const code = line.replace(/\/\/.*$|\/\*.*?\*\//g, "");
       for (const [what, re] of RULES) {
         if (what.startsWith("product token") && ALLOW_CC_VARS.has(rel)) continue;
+        if (!what.startsWith("product token") && COLOUR_SOURCES.has(rel)) continue;
         if (re.test(code)) problems.push(`${rel}:${i + 1}  ${what}: ${line.trim()}`);
       }
     });

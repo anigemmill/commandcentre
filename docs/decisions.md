@@ -225,6 +225,25 @@ sign-off.
   passing `/online/*` to the app (like `/reeldeal/*` today). Not a DNS or hosting change yet: those need
   the owner's approval.
 
+## 2026-11-29: one structure, every business's own colours
+
+- **Owner direction:** Online is customisable per business. Every company gets a colour scheme from
+  its brand; the layout, type, spacing and components are the same for everyone. This brings the
+  blueprint's Phase 4 "white-label" forward into the foundation (colours and logo; fonts stay shared).
+- **Theme engine** (`src/design/theme.ts`): a business gives a **brand** colour (deep: navigation,
+  lead panel, links, progress), a **highlight** colour (bright: main buttons, selected item, key
+  figures) and optionally a **page tint**. Every other colour, light and dark, is derived and pushed
+  until it meets WCAG contrast (4.5:1 text, 3:1 controls). Status colours are fixed for everyone.
+  Tested on ten deliberately awkward brands (neon, pale, red, grey, white, black).
+- **Default (Outside In) palette** updated from the owner's references: deep forest `#163328`, electric
+  lime `#c6f36b`, off-white `#f3f4ee`. `tokens/command-centre.css` is generated from the engine
+  (`npm run build:theme`); a test fails if they drift apart.
+- **Stored per organisation** (`org_brand`, RLS: members read, owners and admins write; values must be
+  hex). Workspace-level overrides and logo upload come later. Set on Settings → Brand, with a live
+  preview drawn by the same engine.
+- **Look:** brand-colour navigation with a highlight pill for the current page, a brand-colour lead
+  panel on Today with large highlight figures, numbered mono section labels, pill-shaped buttons.
+
 ## Open questions for the owner
 
 1. ~~`accounts-dev` correction~~: done 19 Nov (recreated).

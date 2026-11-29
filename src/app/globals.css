@@ -26,6 +26,12 @@
   --color-on-accent-soft: var(--cc-on-accent-soft);
   --color-nav-selected: var(--cc-nav-selected);
   --color-on-nav-selected: var(--cc-on-nav-selected);
+  --color-brand: var(--cc-brand);
+  --color-on-brand: var(--cc-on-brand);
+  --color-on-brand-muted: var(--cc-on-brand-muted);
+  --color-brand-line: var(--cc-brand-line);
+  --color-highlight: var(--cc-highlight);
+  --color-on-highlight: var(--cc-on-highlight);
   --color-line: var(--cc-border);
   --color-control: var(--cc-border-control);
   --color-focus: var(--cc-focus);

@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { asUser, db } from "./db/client";
 import { devIdentityEnabled } from "./auth/dev-issuer";
+import { DEFAULT_BRAND, normaliseHex } from "@/design/theme";
 import { OBJECTIVE_STATUSES, TASK_PRIORITIES, TASK_STATUSES } from "./task-options";
 export { OBJECTIVE_STATUSES, TASK_PRIORITIES, TASK_STATUSES };
 
@@ -293,5 +294,39 @@ export async function homeDashboard(userId: string, orgId: string) {
       from public.workspaces w where w.org_id = ${orgId} order by w.name`;
 
     return { today, focus, counts, upcoming, activity, goals, spaces };
+  });
+}
+
+/* ---------- Brand colours (theme engine input) ---------- */
+
+export type OrgBrand = { brand: string; highlight: string; canvas: string | null; custom: boolean };
+
+export async function orgBrand(userId: string, orgId: string): Promise<OrgBrand> {
+  const [row] = await asUser(userId, (tx) => tx<{ brand_hex: string; highlight_hex: string; canvas_hex: string | null }[]>`
+    select brand_hex, highlight_hex, canvas_hex from public.org_brand where org_id = ${orgId}`);
+  if (!row) return { ...DEFAULT_BRAND, custom: false };
+  return { brand: row.brand_hex, highlight: row.highlight_hex, canvas: row.canvas_hex, custom: true };
+}
+
+export async function saveOrgBrand(userId: string, orgId: string, input: { brand: string; highlight: string; canvas?: string }) {
+  const brand = normaliseHex(input.brand);
+  const highlight = normaliseHex(input.highlight);
+  const canvas = input.canvas ? normaliseHex(input.canvas) : null;
+  if (!brand || !highlight || (input.canvas && !canvas)) return { error: "Enter colours as six-digit hex values" };
+  return asUser(userId, async (tx) => {
+    const [m] = await tx<{ org_role: string }[]>`select org_role from public.memberships where org_id = ${orgId} and user_id = ${userId} and status = 'active'`;
+    if (!m || !["owner", "admin"].includes(m.org_role)) return { error: "Only organisation owners and admins can change brand colours" };
+    await tx`insert into public.org_brand (org_id, brand_hex, highlight_hex, canvas_hex, updated_by)
+             values (${orgId}, ${brand}, ${highlight}, ${canvas}, ${userId})
+             on conflict (org_id) do update set brand_hex = excluded.brand_hex, highlight_hex = excluded.highlight_hex,
+               canvas_hex = excluded.canvas_hex, updated_by = excluded.updated_by, updated_at = now()`;
+    return { ok: true as const };
+  });
+}
+
+export async function resetOrgBrand(userId: string, orgId: string) {
+  return asUser(userId, async (tx) => {
+    const rows = await tx`delete from public.org_brand where org_id = ${orgId} returning org_id`;
+    return rows.length ? { ok: true as const } : { error: "Nothing to reset, or you can't change brand colours" };
   });
 }

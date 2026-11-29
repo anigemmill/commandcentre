@@ -17,12 +17,14 @@ export type NavData = {
   workspaces: { id: string; name: string }[];
   signOut: (formData: FormData) => Promise<void>;
   devSession: boolean;
+  canEditBrand: boolean;
 };
 
 const icons = {
   today: <path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z" />,
   tasks: <><path d="m4 6 1.5 1.5L8 5" /><path d="M11 6.5h6" /><path d="m4 12.5 1.5 1.5L8 11.5" /><path d="M11 13h6" /></>,
   objectives: <><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="3.5" /><circle cx="10" cy="10" r=".75" fill="currentColor" /></>,
+  brand: <><circle cx="10" cy="10" r="7" /><path d="M10 3a7 7 0 0 0 0 14z" fill="currentColor" /></>,
   workspaces: <><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="11" y="3" width="6" height="6" rx="1" /><rect x="3" y="11" width="6" height="6" rx="1" /><rect x="11" y="11" width="6" height="6" rx="1" /></>,
 };
 function Icon({ name }: { name: keyof typeof icons }) {
@@ -39,9 +41,9 @@ function NavLink({ href, active, children, nested }: { href: string; active: boo
       href={href}
       aria-current={active ? "page" : undefined}
       className={cx(
-        "flex min-h-9 items-center gap-3 rounded-md px-3 text-base transition-colors duration-(--oi-duration-fast)",
-        nested && "pl-10 text-sm",
-        active ? "bg-accent-soft font-medium text-on-accent-soft" : "text-muted hover:bg-surface-muted hover:text-ink",
+        "flex min-h-10 items-center gap-3 rounded-pill px-4 text-base transition-colors duration-(--oi-duration-fast)",
+        nested && "min-h-9 pl-11 text-sm",
+        active ? "bg-nav-selected font-medium text-on-nav-selected" : "text-on-brand-muted hover:bg-brand-line hover:text-on-brand",
       )}
     >
       {children}
@@ -61,10 +63,10 @@ function NavBody({ nav }: { nav: NavData }) {
   return (
     <div className="flex h-full flex-col">
       <div className="px-3 pb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">{nav.orgRole}</p>
-        <p className="mt-1 font-display text-lg leading-tight">{nav.orgName}</p>
+        <p className="font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted">[{nav.orgRole}]</p>
+        <p className="mt-1 font-display text-lg font-medium leading-tight text-on-brand">{nav.orgName}</p>
         {nav.multipleOrgs && (
-          <Link href="/orgs" className="mt-1 inline-block text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink">
+          <Link href="/orgs" className="mt-1 inline-block text-sm text-on-brand-muted underline decoration-brand-line underline-offset-4 hover:text-on-brand">
             Switch organisation
           </Link>
         )}
@@ -88,14 +90,20 @@ function NavBody({ nav }: { nav: NavData }) {
           </ul>
         )}
       </nav>
-      <div className="mt-auto border-t border-line px-3 pt-4">
-        <p className="text-sm font-medium text-ink">{nav.personName}</p>
-        <p className="truncate text-xs text-muted">{nav.personEmail}</p>
+      <div className="mt-auto flex flex-col gap-0.5 pt-6">
+        <NavLink href={`${base}/settings/brand`} active={path.startsWith(`${base}/settings`)}>
+          <Icon name="brand" />
+          Brand
+        </NavLink>
+      </div>
+      <div className="mt-4 border-t border-brand-line px-4 pt-4">
+        <p className="text-sm font-medium text-on-brand">{nav.personName}</p>
+        <p className="truncate text-xs text-on-brand-muted">{nav.personEmail}</p>
         <form action={nav.signOut} className="mt-2">
-          <button className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink">Sign out</button>
+          <button className="text-sm text-on-brand-muted underline decoration-brand-line underline-offset-4 hover:text-on-brand">Sign out</button>
         </form>
         {nav.devSession && (
-          <p role="note" className="mt-4 font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-accent-ink">
+          <p role="note" className="mt-4 font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-highlight">
             Development sign-in · test data
           </p>
         )}
@@ -106,23 +114,23 @@ function NavBody({ nav }: { nav: NavData }) {
 
 export function AppFrame({ nav, children }: { nav: NavData; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-bg text-ink lg:grid lg:grid-cols-[var(--oi-nav-expanded)_1fr]">
+    <div className="org-theme min-h-screen bg-bg text-ink lg:grid lg:grid-cols-[var(--oi-nav-expanded)_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-(--oi-z-toast) focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <aside className="hidden border-r border-line lg:block">
-        <div className="sticky top-0 flex h-screen flex-col px-4 py-8">
+      <aside className="hidden bg-brand lg:block">
+        <div className="sticky top-0 flex h-screen flex-col px-3 py-8">
           <Brand />
           <div className="mt-10 flex-1">
             <NavBody nav={nav} />
           </div>
         </div>
       </aside>
-      <details className="group border-b border-line lg:hidden">
+      <details className="group bg-brand lg:hidden">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4">
           <Brand />
-          <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted group-open:hidden">Menu</span>
-          <span className="hidden font-mono text-xs uppercase tracking-[0.08em] text-muted group-open:inline">Close</span>
+          <span className="font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted group-open:hidden">Menu</span>
+          <span className="hidden font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted group-open:inline">Close</span>
         </summary>
         <div className="px-1 pb-6">
           <NavBody nav={nav} />
@@ -137,9 +145,9 @@ export function AppFrame({ nav, children }: { nav: NavData; children: React.Reac
 
 function Brand() {
   return (
-    <div className="px-3">
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">The Outside In</p>
-      <p className="font-display text-md font-medium tracking-tight">Online</p>
+    <div className="px-4">
+      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-on-brand-muted">The Outside In</p>
+      <p className="font-display text-2xl font-semibold tracking-[-0.03em] text-highlight">Online</p>
     </div>
   );
 }
