@@ -3,7 +3,7 @@ import { ButtonLink, DueLabel, Eyebrow, EmptyState, formatDate, PriorityLabel, P
 import { requirePrincipal } from "@/server/auth/session";
 import { HOME_TIMEZONE, homeDashboard, me, org } from "@/server/data";
 
-export const metadata = { title: "Today · Command Centre" };
+export const metadata = { title: "Today · Online" };
 
 function greeting(now: Date) {
   const hour = Number(new Intl.DateTimeFormat("en-NZ", { hour: "numeric", hourCycle: "h23", timeZone: HOME_TIMEZONE }).format(now));

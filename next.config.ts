@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { BASE_PATH } from "./src/base-path";
 
 // Security headers on every response. The content security policy is added once the app has
 // real pages and scripts to allow; until then the defaults below are deny-by-default where safe.
@@ -12,6 +13,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  basePath: BASE_PATH,
+  async redirects() {
+    // Local convenience: the bare origin opens the app. In production theoutsidein.nz/ is the website.
+    return [{ source: "/", destination: BASE_PATH, basePath: false, permanent: false }];
+  },
   // The floating development indicator covers the sidebar's sign-out control.
   devIndicators: false,
   async headers() {

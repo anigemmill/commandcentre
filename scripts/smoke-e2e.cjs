@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   const ctx = await b.newContext({ viewport: { width: 1200, height: 900 } });
   const p = await ctx.newPage();
   const ok = (m) => console.log('✓ ' + m);
-  await p.goto('http://localhost:3000/');
+  await p.goto('http://localhost:3000/online/');
   await p.waitForURL('**/sign-in'); ok('signed-out visitor sent to sign-in');
   await p.getByRole('button', { name: /Continue as Aroha Test/ }).click();
   await p.waitForURL(/\/orgs\/[0-9a-f-]{36}$/); ok('signed in as Aroha (owner), straight to Today');
@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
   ok("other organisation's workspace URL returns 404 for Casey");
   await ctx.clearCookies();
   // member cannot create workspaces
-  await p.goto('http://localhost:3000/sign-in');
+  await p.goto('http://localhost:3000/online/sign-in');
   await p.getByRole('button', { name: /Continue as Ben Test/ }).click();
   await p.waitForURL(/\/orgs\/[0-9a-f-]{36}$/);
   await p.goto(p.url() + '/workspaces');
@@ -70,7 +70,7 @@ const { chromium } = require('playwright');
   ok('member sees the shared workspace but cannot create workspaces');
   // forged cookie
   await ctx.clearCookies();
-  await ctx.addCookies([{ name: 'cc_session', value: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwZTVlMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEifQ.x', url: 'http://localhost:3000' }]);
-  await p.goto('http://localhost:3000/orgs'); await p.waitForURL('**/sign-in'); ok('forged HS256 cookie refused');
+  await ctx.addCookies([{ name: 'cc_session', value: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwZTVlMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEifQ.x', url: 'http://localhost:3000/online/' }]);
+  await p.goto('http://localhost:3000/online/orgs'); await p.waitForURL('**/sign-in'); ok('forged HS256 cookie refused');
   await b.close();
 })().catch((e) => { console.error('✗', e.message); process.exit(1); });

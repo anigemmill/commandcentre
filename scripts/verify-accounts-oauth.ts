@@ -16,7 +16,7 @@ import { createAuthorisationRequest, createVerifier } from "../packages/foundati
 const PROJECT = "urdrrzqqtmeuwlxksuov";
 const BASE = `https://${PROJECT}.supabase.co`;
 const AUTH = `${BASE}/auth/v1`;
-const REDIRECT = "http://localhost:3000/auth/callback";
+const REDIRECT = "http://localhost:3000/online/auth/callback";
 // Admin calls (/admin/*): placeholder in the format Supabase expects; the proxy replaces it with the
 // secret key (the network secret is limited to /auth/v1/admin/). Every other call is made like a real
 // product would, with the project's publishable key: a secret key makes Supabase ignore the user's token.

@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { BASE_PATH } from "../base-path";
 
 /*
   Environment checks. Every setting the server reads is declared here, so a missing or
@@ -8,7 +9,7 @@ import { z } from "zod";
 */
 const Schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  APP_URL: z.url().default("http://localhost:3000"),
+  APP_URL: z.url().default(`http://localhost:3000${BASE_PATH}`),
   DATABASE_URL: z.string().min(1).optional(),
   /*
     Development sign-in (src/server/auth/dev-issuer.ts): stands in for the Outside In account service
@@ -44,6 +45,9 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     else if (!env.ACCOUNTS_ISSUER.startsWith("https://")) problems.push("ACCOUNTS_ISSUER must use https in production");
     if (problems.length) throw new Error(`Invalid production environment:\n  ${problems.join("\n  ")}`);
   }
+  if (new URL(env.APP_URL).pathname.replace(/\/$/, "") !== BASE_PATH) {
+    throw new Error(`Invalid environment:\n  APP_URL must end in ${BASE_PATH} (the app is served there), e.g. https://theoutsidein.nz${BASE_PATH}`);
+  }
   const accounts = [env.ACCOUNTS_ISSUER, env.ACCOUNTS_CLIENT_ID, env.ACCOUNTS_CLIENT_SECRET].filter(Boolean).length;
   if (accounts !== 0 && accounts !== 3) {
     throw new Error("Invalid environment:\n  set all of ACCOUNTS_ISSUER, ACCOUNTS_CLIENT_ID and ACCOUNTS_CLIENT_SECRET, or none");
@@ -70,6 +74,11 @@ export function env(): Env {
   return (cached ??= parseEnv(process.env));
 }
 
+/** Absolute URL of a path inside the app, e.g. appUrl("/sign-in") → https://theoutsidein.nz/online/sign-in. */
+export function appUrl(path: string) {
+  return `${env().APP_URL.replace(/\/$/, "")}${path}`;
+}
+
 /** Shared sign-in settings, or null when not configured. */
 export function accountsConfig() {
   const e = env();
@@ -82,6 +91,6 @@ export function accountsConfig() {
     authorizeEndpoint: `${issuer}/oauth/authorize`,
     tokenEndpoint: `${issuer}/oauth/token`,
     jwksUri: `${issuer}/.well-known/jwks.json`,
-    redirectUri: `${e.APP_URL.replace(/\/$/, "")}/auth/callback`,
+    redirectUri: appUrl("/auth/callback"),
   };
 }

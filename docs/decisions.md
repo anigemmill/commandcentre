@@ -208,6 +208,23 @@ sign-off.
   few cards, no gradients, a dashboard that works as a command centre rather than a task tool. Built on
   the existing palette and typefaces (no change to spec 09 values); see `docs/design-system.md` §1a.
 
+## 2026-11-29: the product is called Online, at https://theoutsidein.nz/online/
+
+- **Name:** Command Centre is now **Online** in the interface ("The Outside In · Online"). The
+  repository, code identifiers (`cc_*`) and docs keep "Command Centre" for now.
+- **Address:** the app is served under the path `/online` on `theoutsidein.nz` (Next.js `basePath`,
+  `src/base-path.ts`), locally `http://localhost:3000/online`. `APP_URL` must end in `/online`; the OAuth
+  callback is `<APP_URL>/auth/callback`. Supersedes `commandcentre.theoutsidein.nz` from D2/D5 for this
+  product (the account service's own address, D1, is unchanged).
+- **Cookies** are limited to `Path=/online` (session) and `/online/auth` (sign-in state), so the website
+  and other paths on the domain don't receive them.
+- **Security trade-off (to settle before production):** a path on the website's domain shares an origin
+  with the website and any other product served there, which the separate-origins design avoided. A
+  script running anywhere on `theoutsidein.nz` could act inside Online. Mitigations: a strict content
+  security policy on the whole domain, no third-party scripts on the website, and the hosting proxy
+  passing `/online/*` to the app (like `/reeldeal/*` today). Not a DNS or hosting change yet: those need
+  the owner's approval.
+
 ## Open questions for the owner
 
 1. ~~`accounts-dev` correction~~: done 19 Nov (recreated).

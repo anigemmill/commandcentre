@@ -1,6 +1,7 @@
 # Command Centre — The Outside In
 
-"Command Centre" is a working name; the product has no final name yet.
+The product is named **Online** (owner, 29 Nov 2026), served at `https://theoutsidein.nz/online/`. The repository
+and code still say "Command Centre". See `docs/decisions.md`.
 
 AI-powered business growth and marketing operating system. The central intelligence and orchestration
 layer of The Outside In ecosystem, alongside **Findable** (discoverability) and **Reel Deal** (video).

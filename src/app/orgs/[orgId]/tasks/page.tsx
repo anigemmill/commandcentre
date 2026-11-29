@@ -4,7 +4,7 @@ import { TaskTable } from "@/components/task-table";
 import { requirePrincipal } from "@/server/auth/session";
 import { homeToday, tasks } from "@/server/data";
 
-export const metadata = { title: "Tasks · Command Centre" };
+export const metadata = { title: "Tasks · Online" };
 
 const VIEWS = {
   open: { label: "Open", empty: "No open tasks." },

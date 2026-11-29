@@ -6,7 +6,7 @@ import { requirePrincipal } from "@/server/auth/session";
 import { me, myOrgs } from "@/server/data";
 import { env } from "@/server/env";
 
-export const metadata = { title: "Choose an organisation · Command Centre" };
+export const metadata = { title: "Choose an organisation · Online" };
 
 export default async function Orgs() {
   const p = await requirePrincipal();
@@ -14,7 +14,7 @@ export default async function Orgs() {
   if (orgs.length === 1) redirect(`/orgs/${orgs[0].id}`);
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-16">
-      <Eyebrow>The Outside In · Command Centre</Eyebrow>
+      <Eyebrow>The Outside In · Online</Eyebrow>
       <h1 className="mt-4 font-display text-3xl tracking-tight">Welcome, {person?.display_name.split(" ")[0]}.</h1>
       {orgs.length === 0 ? (
         <>

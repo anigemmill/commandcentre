@@ -8,7 +8,7 @@ const body = Inter({ subsets: ["latin"], variable: "--cc-face-body", display: "s
 const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--cc-face-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Command Centre",
+  title: "Online · The Outside In",
   description: "AI-powered business growth and marketing operating system.",
 };
 

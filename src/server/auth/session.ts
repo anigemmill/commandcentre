@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createVerifier, type VerifiedToken } from "../../../packages/foundation/auth/verify";
+import { BASE_PATH } from "../../base-path";
 import { accountsConfig, env } from "../env";
 import { DEV_CLIENT_ID, DEV_TOKEN_SECONDS, devIdentityEnabled, devIssuer, devJwks, issueDevToken } from "./dev-issuer";
 
@@ -9,7 +10,8 @@ import { DEV_CLIENT_ID, DEV_TOKEN_SECONDS, devIdentityEnabled, devIssuer, devJwk
   The signed-in person, from a verified access token in an httpOnly cookie.
 
   Every request verifies the token with the shared verifier (ES256 only, exact issuer, exact
-  client_id, expiry). Issuers, in order:
+  client_id, expiry). Cookies are limited to /online, so other paths on theoutsidein.nz (the website,
+  other products) never receive them. Issuers, in order:
   1. the Outside In account service (ACCOUNTS_*), via OAuth code + PKCE S256 (src/app/auth/*);
   2. development only: the development issuer (DEV_IDENTITY=enabled, never in production).
   Pages and the database only see `Principal`. No sign-in configured = everyone signed out.
@@ -65,7 +67,7 @@ const secure = () => env().APP_URL.startsWith("https://");
 /** Stores a verified access token. The session lasts as long as the token (no refresh token kept). */
 export async function setSessionCookie(token: string, expiresAt: number) {
   const maxAge = Math.max(0, Math.floor(expiresAt - Date.now() / 1000));
-  (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: secure(), path: "/", maxAge });
+  (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: secure(), path: BASE_PATH, maxAge });
 }
 
 /** Development sign-in only. The caller has already checked the person exists in the mirror. */
@@ -75,18 +77,18 @@ export async function startDevSession(userId: string) {
 }
 
 export async function endSession() {
-  (await cookies()).delete(SESSION_COOKIE);
+  (await cookies()).delete({ name: SESSION_COOKIE, path: BASE_PATH });
 }
 
-/* Short-lived state for one OAuth round trip (state, nonce, PKCE verifier), only sent to /auth/*. */
+/* Short-lived state for one OAuth round trip (state, nonce, PKCE verifier), only sent to /online/auth/*. */
 export type OAuthState = { state: string; nonce: string; codeVerifier: string };
 export async function saveOAuthState(s: OAuthState) {
-  (await cookies()).set(OAUTH_COOKIE, JSON.stringify(s), { httpOnly: true, sameSite: "lax", secure: secure(), path: "/auth", maxAge: 600 });
+  (await cookies()).set(OAUTH_COOKIE, JSON.stringify(s), { httpOnly: true, sameSite: "lax", secure: secure(), path: `${BASE_PATH}/auth`, maxAge: 600 });
 }
 export async function takeOAuthState(): Promise<OAuthState | null> {
   const jar = await cookies();
   const raw = jar.get(OAUTH_COOKIE)?.value;
-  jar.delete({ name: OAUTH_COOKIE, path: "/auth" });
+  jar.delete({ name: OAUTH_COOKIE, path: `${BASE_PATH}/auth` });
   try {
     const s = raw ? (JSON.parse(raw) as OAuthState) : null;
     return s && typeof s.state === "string" && typeof s.nonce === "string" && typeof s.codeVerifier === "string" ? s : null;

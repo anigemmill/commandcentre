@@ -25,7 +25,7 @@ const ok = (m) => console.log('✓ ' + m);
   // TEST SHIM (until accounts-dev's Site URL is set to http://localhost:3100): the consent page lives on the account service.
   // Follows Command Centre's redirect to the account service's authorise endpoint, then sends the
   // browser to the consent page on port 3100 (what accounts-dev's Site URL should say).
-  await ctx.route((u) => u.host === 'localhost:3000' && u.pathname === '/auth/sign-in', async (r) => {
+  await ctx.route((u) => u.host === 'localhost:3000' && u.pathname === '/online/auth/sign-in', async (r) => {
     const first = await r.fetch({ maxRedirects: 0 });
     const authorize = first.headers()['location'];
     const second = await fetch(authorize, { redirect: 'manual' });
@@ -36,17 +36,17 @@ const ok = (m) => console.log('✓ ' + m);
   const p = await ctx.newPage();
   const hops = [];
   p.on('framenavigated', (f) => { if (f === p.mainFrame()) hops.push(new URL(f.url()).host + new URL(f.url()).pathname); });
-  await p.goto('http://localhost:3000/sign-in');
+  await p.goto('http://localhost:3000/online/sign-in');
   await p.getByRole('link', { name: 'Sign in with your Outside In account' }).click();
   await p.waitForURL(/localhost:3100\/sign-in/); ok('Command Centre sent me to the Outside In account sign-in');
   const form = p.locator('form', { has: p.getByLabel('Password') });
   await form.getByLabel('Email').fill(user.email);
   await form.getByLabel('Password').fill(user.password);
   await form.getByRole('button', { name: /^sign in$/i }).click();
-  await p.waitForURL(/localhost:3000\/orgs/, { timeout: 30000 }); ok('signed in at the account service, consent auto-approved (first-party), back in Command Centre');
+  await p.waitForURL(/localhost:3000\/online\/orgs/, { timeout: 30000 }); ok('signed in at the account service, consent auto-approved (first-party), back in Command Centre');
   console.log('  route: ' + [...new Set(hops)].join(' → '));
   await p.getByText(/aren.t a member of any organisation/).waitFor(); ok('new account has no organisations yet (memberships come from the account service later)');
-  const cookies = await ctx.cookies('http://localhost:3000');
+  const cookies = await ctx.cookies('http://localhost:3000/online/');
   const s = cookies.find((c) => c.name === 'cc_session');
   const hdr = JSON.parse(Buffer.from(s.value.split('.')[0], 'base64url'));
   const claims = JSON.parse(Buffer.from(s.value.split('.')[1], 'base64url'));
@@ -59,13 +59,13 @@ const ok = (m) => console.log('✓ ' + m);
   await p.waitForURL(/\/orgs\/[0-9a-f-]{36}$/);
   await p.getByRole('heading', { level: 1, name: /Good (morning|afternoon|evening), Sign-in\./ }).waitFor(); ok('after membership is added: Today dashboard, greeted by account name');
   // replay: the callback can't be reused
-  const r = await p.goto('http://localhost:3000/auth/callback?code=forged&state=forged');
+  const r = await p.goto('http://localhost:3000/online/auth/callback?code=forged&state=forged');
   if (!p.url().includes('/sign-in?error=state') && !p.url().includes('/orgs')) throw new Error('replay not refused: ' + p.url());
   ok('forged callback refused (state)');
-  await p.goto('http://localhost:3000/orgs');
+  await p.goto('http://localhost:3000/online/orgs');
   await p.getByRole('button', { name: 'Sign out' }).first().click();
   await p.waitForURL('**/sign-in'); ok('signed out of Command Centre');
   await p.getByRole('link', { name: 'Sign in with your Outside In account' }).click();
-  await p.waitForURL(/localhost:3000\/orgs/, { timeout: 30000 }); ok('signing in again goes straight through (account session still active, no password prompt)');
+  await p.waitForURL(/localhost:3000\/online\/orgs/, { timeout: 30000 }); ok('signing in again goes straight through (account session still active, no password prompt)');
   await b.close();
 })().catch((e) => { console.error('✗', e.message); process.exit(1); });

@@ -1,14 +1,15 @@
 import { redirect } from "next/navigation";
 import { devSignIn } from "@/app/actions";
+import { BASE_PATH } from "@/base-path";
 import { buttonClass, Eyebrow } from "@/components/ui";
 import { currentPrincipal, signInOptions } from "@/server/auth/session";
 import { devPeople } from "@/server/data";
 
-export const metadata = { title: "Sign in · Command Centre" };
+export const metadata = { title: "Sign in · Online" };
 
 const ERRORS: Record<string, string> = {
   denied: "Sign-in was cancelled. Nothing was shared.",
-  refused: "Your Outside In account couldn't sign you in to Command Centre. Try again.",
+  refused: "Your Outside In account couldn't sign you in to Online. Try again.",
   state: "That sign-in link has expired or was already used. Start again.",
   exchange: "We couldn't finish signing you in. Try again.",
   token: "We couldn't confirm your sign-in. Try again.",
@@ -23,7 +24,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-16">
-      <Eyebrow>The Outside In · Command Centre</Eyebrow>
+      <Eyebrow>The Outside In · Online</Eyebrow>
       <h1 className="mt-4 font-display text-3xl tracking-tight">Sign in</h1>
       {error && (
         <p role="alert" className="mt-6 border-l-2 border-danger pl-4 text-base text-ink">
@@ -33,15 +34,15 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
 
       {options.accounts ? (
         <>
-          <p className="mt-3 text-md text-muted">Use your Outside In account: the same sign-in for Command Centre, Findable and Reel Deal.</p>
-          <a href="/auth/sign-in" className={`${buttonClass("primary")} mt-8 self-start`}>
+          <p className="mt-3 text-md text-muted">Use your Outside In account: the same sign-in for Online, Findable and Reel Deal.</p>
+          <a href={`${BASE_PATH}/auth/sign-in`} className={`${buttonClass("primary")} mt-8 self-start`}>
             Sign in with your Outside In account
           </a>
         </>
       ) : (
         !options.development && (
           <p className="mt-4 text-muted">
-            Sign-in isn&apos;t available yet. Command Centre will sign people in with their Outside In account once it&apos;s set up here.
+            Sign-in isn&apos;t available yet. Online will sign people in with their Outside In account once it&apos;s set up here.
           </p>
         )
       )}

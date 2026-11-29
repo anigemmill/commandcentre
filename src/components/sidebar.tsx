@@ -139,7 +139,7 @@ function Brand() {
   return (
     <div className="px-3">
       <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">The Outside In</p>
-      <p className="font-display text-md font-medium tracking-tight">Command Centre</p>
+      <p className="font-display text-md font-medium tracking-tight">Online</p>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createIdTokenVerifier, exchangeCode } from "../../../../packages/foundation/auth/verify";
 import { setSessionCookie, takeOAuthState, verifySessionToken } from "@/server/auth/session";
 import { mirrorSignedInUser } from "@/server/data";
-import { accountsConfig, env } from "@/server/env";
+import { accountsConfig, appUrl } from "@/server/env";
 
 /*
   Return from the account service. Every step fails closed and sends the person back to the sign-in
@@ -12,7 +12,7 @@ import { accountsConfig, env } from "@/server/env";
   verified by the shared verifier (ES256, issuer, client_id) → ID token verified (audience, nonce) →
   the person's profile is mirrored → session cookie set.
 */
-const back = (reason: string) => NextResponse.redirect(new URL(`/sign-in?error=${reason}`, env().APP_URL));
+const back = (reason: string) => NextResponse.redirect(appUrl(`/sign-in?error=${reason}`));
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 export async function GET(request: NextRequest) {
@@ -42,5 +42,5 @@ export async function GET(request: NextRequest) {
   await mirrorSignedInUser({ id: principal.userId, email, displayName: name });
 
   await setSessionCookie(exchanged.tokens.access_token, principal.token.expiresAt);
-  return NextResponse.redirect(new URL("/orgs", env().APP_URL));
+  return NextResponse.redirect(appUrl("/orgs"));
 }

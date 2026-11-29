@@ -3,7 +3,7 @@ import { ObjectiveList } from "@/components/task-table";
 import { requirePrincipal } from "@/server/auth/session";
 import { objectives } from "@/server/data";
 
-export const metadata = { title: "Objectives · Command Centre" };
+export const metadata = { title: "Objectives · Online" };
 
 export default async function Objectives({ params }: { params: Promise<{ orgId: string }> }) {
   const p = await requirePrincipal();

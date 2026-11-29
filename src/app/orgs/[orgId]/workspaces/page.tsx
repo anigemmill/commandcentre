@@ -4,7 +4,7 @@ import { EmptyState, PageHeader, Section } from "@/components/ui";
 import { requirePrincipal } from "@/server/auth/session";
 import { org, workspaces } from "@/server/data";
 
-export const metadata = { title: "Workspaces · Command Centre" };
+export const metadata = { title: "Workspaces · Online" };
 
 export default async function Workspaces({ params }: { params: Promise<{ orgId: string }> }) {
   const p = await requirePrincipal();

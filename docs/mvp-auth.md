@@ -66,9 +66,9 @@ events, add yourself locally with `npm run db:seed -- --member <email> owner`.
 
 | Setting | Where |
 |---|---|
-| OAuth client "Command Centre (local development)" | accounts-dev, confidential, client_secret_basic, redirect `http://localhost:3000/auth/callback` only. Client id `86d968a0-3341-4489-9c5f-a01aeb917e10` |
+| OAuth client "Command Centre (local development)" | accounts-dev, confidential, client_secret_basic, redirect `http://localhost:3000/online/auth/callback` only (changed 29 Nov for the `/online` path). Client id `86d968a0-3341-4489-9c5f-a01aeb917e10` |
 | `ACCOUNTS_ISSUER`, `ACCOUNTS_CLIENT_ID`, `ACCOUNTS_CLIENT_SECRET` | `.env.local` only (the secret is shown once; regenerate it under Authentication → OAuth Apps for another machine) |
-| Account service `.env.local` | `FIRST_PARTY_CLIENT_IDS=<client id>`, `PRODUCT_REDIRECT_ORIGINS=http://localhost:3000` |
+| Account service `.env.local` | `FIRST_PARTY_CLIENT_IDS=<client id>`, `PRODUCT_REDIRECT_ORIGINS=http://localhost:3000` (an origin; the path is checked by the exact registered redirect) |
 | Production | `parseEnv` requires all three `ACCOUNTS_*` (https issuer) and refuses `DEV_IDENTITY` |
 
 Tested: `npm run test:e2e:oauth -- <account.json>` (real accounts-dev account, browser): redirect to the

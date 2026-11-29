@@ -19,7 +19,7 @@ describe("instrumentation register", () => {
   it("starts with a complete production environment", async () => {
     vi.stubEnv("NEXT_RUNTIME", "nodejs");
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("APP_URL", "https://app.example.com");
+    vi.stubEnv("APP_URL", "https://app.example.com/online");
     vi.stubEnv("DATABASE_URL", "postgres://u:p@db.example.com:5432/db");
     vi.stubEnv("ACCOUNTS_ISSUER", "https://accounts.example.com/auth/v1");
     vi.stubEnv("ACCOUNTS_CLIENT_ID", "cc-example");
