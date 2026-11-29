@@ -3,6 +3,8 @@ import { z } from "zod";
 import { asUser, db } from "./db/client";
 import { devIdentityEnabled } from "./auth/dev-issuer";
 import { DEFAULT_BRAND, normaliseHex } from "@/design/theme";
+import type { ProcessedLogo } from "./logo";
+import { storage } from "./storage";
 import { OBJECTIVE_STATUSES, TASK_PRIORITIES, TASK_STATUSES } from "./task-options";
 export { OBJECTIVE_STATUSES, TASK_PRIORITIES, TASK_STATUSES };
 
@@ -329,4 +331,66 @@ export async function resetOrgBrand(userId: string, orgId: string) {
     const rows = await tx`delete from public.org_brand where org_id = ${orgId} returning org_id`;
     return rows.length ? { ok: true as const } : { error: "Nothing to reset, or you can't change brand colours" };
   });
+}
+
+/* ---------- Logo ---------- */
+
+export type OrgLogo = { fileId: string; storageKey: string; width: number; height: number; meanHex: string; sha256: string };
+
+export async function orgLogo(userId: string, orgId: string): Promise<OrgLogo | null> {
+  const [row] = await asUser(userId, (tx) => tx<OrgLogo[]>`
+    select l.file_id as "fileId", f.storage_key as "storageKey", l.width, l.height, l.mean_hex as "meanHex", f.sha256
+    from public.org_logo l join public.files f on f.id = l.file_id and f.org_id = l.org_id
+    where l.org_id = ${orgId}`);
+  return row ?? null;
+}
+
+/** Stores an already-processed logo (src/server/logo.ts) and makes it the organisation's logo. */
+export async function saveOrgLogo(userId: string, orgId: string, logo: ProcessedLogo) {
+  const store = storage();
+  if (!store) return { error: "File uploads aren't switched on here yet." };
+  const role = await asUser(userId, async (tx) => (await tx<{ org_role: string }[]>`
+    select org_role from public.memberships where org_id = ${orgId} and user_id = ${userId} and status = 'active'`)[0]?.org_role);
+  if (role !== "owner" && role !== "admin") return { error: "Only organisation owners and admins can change the logo" };
+
+  const key = `orgs/${orgId}/logo/${logo.sha256.slice(0, 32)}.webp`;
+  await store.put(key, logo.bytes, "image/webp");
+  try {
+    const previous = await asUser(userId, async (tx) => {
+      const [old] = await tx<{ storage_key: string; file_id: string }[]>`
+        select f.storage_key, f.id as file_id from public.org_logo l join public.files f on f.id = l.file_id where l.org_id = ${orgId}`;
+      const [inserted] = await tx<{ id: string }[]>`
+        insert into public.files (org_id, storage_key, mime, bytes, sha256, created_by)
+        values (${orgId}, ${key}, 'image/webp', ${logo.bytes.length}, ${logo.sha256}, ${userId})
+        on conflict (storage_key) do nothing
+        returning id`;
+      // The same logo uploaded again: reuse its row (people can't update files, only add them).
+      const file = inserted ?? (await tx<{ id: string }[]>`select id from public.files where storage_key = ${key} and org_id = ${orgId}`)[0];
+      await tx`insert into public.org_logo (org_id, file_id, width, height, mean_hex, updated_by)
+               values (${orgId}, ${file.id}, ${logo.width}, ${logo.height}, ${logo.meanHex}, ${userId})
+               on conflict (org_id) do update set file_id = excluded.file_id, width = excluded.width, height = excluded.height,
+                 mean_hex = excluded.mean_hex, updated_by = excluded.updated_by, updated_at = now()`;
+      if (old && old.file_id !== file.id) await tx`delete from public.files where id = ${old.file_id}`;
+      return old && old.file_id !== file.id ? old.storage_key : null;
+    });
+    if (previous) await store.delete(previous);
+    return { ok: true as const };
+  } catch (e) {
+    await store.delete(key).catch(() => {});
+    throw e;
+  }
+}
+
+export async function removeOrgLogo(userId: string, orgId: string) {
+  const store = storage();
+  const key = await asUser(userId, async (tx) => {
+    const [row] = await tx<{ file_id: string; storage_key: string }[]>`
+      select l.file_id, f.storage_key from public.org_logo l join public.files f on f.id = l.file_id where l.org_id = ${orgId}`;
+    if (!row) return null;
+    const deleted = await tx`delete from public.files where id = ${row.file_id} returning id`; // cascades to org_logo
+    return deleted.length ? row.storage_key : null;
+  });
+  if (!key) return { error: "There's no logo to remove, or you can't change it" };
+  await store?.delete(key);
+  return { ok: true as const };
 }

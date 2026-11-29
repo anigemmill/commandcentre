@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { devIdentityEnabled } from "@/server/auth/dev-issuer";
 import { endSession, requirePrincipal, startDevSession } from "@/server/auth/session";
-import { resetOrgBrand, saveOrgBrand } from "@/server/data";
+import { removeOrgLogo, resetOrgBrand, saveOrgBrand, saveOrgLogo } from "@/server/data";
+import { processLogo } from "@/server/logo";
 import { createObjective, createTask, createWorkspace, deleteTask, devPersonExists, setObjectiveStatus, setTaskStatus } from "@/server/data";
 
 export type FormState = { error?: string; ok?: number } | undefined;
@@ -102,6 +103,25 @@ export async function saveBrandAction(_: FormState, formData: FormData): Promise
           canvas: String(formData.get("canvas") ?? ""),
         });
   if ("error" in r) return { error: r.error };
+  revalidatePath(`/orgs/${orgId.data}`, "layout");
+  return { ok: Date.now() };
+}
+
+export async function logoAction(_: FormState, formData: FormData): Promise<FormState> {
+  const p = await requirePrincipal();
+  const orgId = Id.safeParse(formData.get("org_id"));
+  if (!orgId.success) return { error: "Organisation not found" };
+  if (formData.get("intent") === "remove") {
+    const r = await removeOrgLogo(p.userId, orgId.data);
+    if ("error" in r) return { error: r.error };
+  } else {
+    const file = formData.get("logo");
+    if (!(file instanceof File) || file.size === 0) return { error: "Choose a logo file." };
+    const processed = await processLogo(Buffer.from(await file.arrayBuffer()));
+    if (!processed.ok) return { error: processed.error };
+    const r = await saveOrgLogo(p.userId, orgId.data, processed.logo);
+    if ("error" in r) return { error: r.error };
+  }
   revalidatePath(`/orgs/${orgId.data}`, "layout");
   return { ok: Date.now() };
 }

@@ -18,6 +18,7 @@ export type NavData = {
   signOut: (formData: FormData) => Promise<void>;
   devSession: boolean;
   canEditBrand: boolean;
+  logo: { url: string; width: number; height: number; tile: boolean } | null;
 };
 
 const icons = {
@@ -63,6 +64,7 @@ function NavBody({ nav }: { nav: NavData }) {
   return (
     <div className="flex h-full flex-col">
       <div className="px-3 pb-6">
+        {nav.logo && <OrgLogo logo={nav.logo} name={nav.orgName} />}
         <p className="font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted">[{nav.orgRole}]</p>
         <p className="mt-1 font-display text-lg font-medium leading-tight text-on-brand">{nav.orgName}</p>
         {nav.multipleOrgs && (
@@ -140,6 +142,15 @@ export function AppFrame({ nav, children }: { nav: NavData; children: React.Reac
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>
+  );
+}
+
+export function OrgLogo({ logo, name, className }: { logo: NonNullable<NavData["logo"]>; name: string; className?: string }) {
+  return (
+    <span className={cx("mb-4 inline-flex max-w-full", logo.tile && "rounded-lg bg-surface p-2.5", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated, already-optimised image */}
+      <img src={logo.url} alt={`${name} logo`} width={logo.width} height={logo.height} className="h-auto max-h-12 w-auto max-w-[11rem] object-contain object-left" />
+    </span>
   );
 }
 

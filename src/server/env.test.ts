@@ -63,5 +63,11 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ APP_URL: "http://localhost:3000/other" })).toThrow(/must end in \/online/);
     expect(parseEnv({ APP_URL: "http://localhost:3000/online/" }).APP_URL).toBe("http://localhost:3000/online/");
   });
+
+  it("never allows local file storage in production", () => {
+    const prod = { NODE_ENV: "production", APP_URL: "https://app.example.com/online", DATABASE_URL: "postgres://u:p@db.example.com:5432/db", ACCOUNTS_ISSUER: "https://a.example/auth/v1", ACCOUNTS_CLIENT_ID: "c", ACCOUNTS_CLIENT_SECRET: "ci-only-client-secret-0123" };
+    expect(() => parseEnv({ ...prod, CC_STORAGE: "local" })).toThrow(/development only/);
+    expect(parseEnv({ ...prod }).CC_STORAGE).toBeUndefined();
+  });
 });
 

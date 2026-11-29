@@ -47,6 +47,40 @@ const { chromium } = require('playwright');
   await p.getByText('Book photographer', { exact: true }).waitFor({ state: 'detached' }); ok('task deleted');
   await main.getByRole('link', { name: 'Today' }).click();
   await p.getByText('Smoke objective').first().waitFor(); ok('Today shows the new objective');
+  // Logo: upload (dark logo → shown on a light tile), served only to members, refused formats, remove
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const sharp = require('sharp');
+  const os = require('node:os'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const path = require('node:path'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const fs = require('node:fs'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'logo-'));
+  const logoPng = path.join(tmp, 'logo.png');
+  await sharp({ create: { width: 600, height: 200, channels: 4, background: { r: 10, g: 20, b: 15, alpha: 1 } } }).png().toFile(logoPng);
+  const svgFile = path.join(tmp, 'logo.svg');
+  fs.writeFileSync(svgFile, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+  const orgBase = p.url().replace(/\/(tasks|objectives|workspaces|w\/.*)$/, '').replace(/\/$/, '');
+  await p.locator('aside').getByRole('link', { name: 'Brand', exact: true }).click();
+  await p.waitForURL(/settings\/brand/);
+  await p.getByLabel(/Logo file/).setInputFiles(svgFile);
+  await p.getByRole('button', { name: 'Upload logo' }).click();
+  await p.getByText(/SVG logos aren.t supported/).waitFor(); ok('SVG refused with a clear message');
+  await p.getByLabel(/Logo file/).setInputFiles(logoPng);
+  await p.getByRole('button', { name: 'Upload logo' }).click();
+  await p.getByText(/Saved\. Everyone in the organisation now sees this logo/).waitFor();
+  const sideLogo = p.locator('aside img[alt$=" logo"]');
+  await sideLogo.waitFor();
+  if (!(await sideLogo.evaluate((i) => i.complete && i.naturalWidth > 0))) throw new Error('logo did not load');
+  if (!(await sideLogo.evaluate((i) => i.parentElement.className.includes('bg-surface')))) throw new Error('dark logo should sit on a light tile');
+  ok('logo uploaded, shown in the sidebar (on a light tile, as it is dark)');
+  const logoUrl = await sideLogo.getAttribute('src');
+  const res = await p.request.get('http://localhost:3000' + logoUrl);
+  if (res.status() !== 200 || res.headers()['content-type'] !== 'image/webp' || res.headers()['x-content-type-options'] !== 'nosniff' || !res.headers()['content-security-policy'].includes('sandbox')) throw new Error('logo headers ' + res.status() + ' ' + JSON.stringify(res.headers()));
+  ok('logo served as re-encoded WebP with nosniff and a sandboxing CSP');
+  const anon = await (await chromium.launch()).newContext();
+  const anonRes = await anon.request.get('http://localhost:3000' + logoUrl);
+  if (anonRes.status() !== 401) throw new Error('signed-out logo request: ' + anonRes.status());
+  ok('signed-out request for the logo refused (401)');
+  globalThis.__logoUrl = logoUrl;
   await main.getByRole('link', { name: 'Tasks' }).click();
   await p.getByRole('link', { name: /Overdue/ }).click();
   await p.waitForURL(/view=overdue/); ok('task views filter (overdue)');
@@ -59,6 +93,8 @@ const { chromium } = require('playwright');
   const r = await p.goto(wsUrl);
   if (r.status() !== 404) throw new Error('expected 404, got ' + r.status());
   ok("other organisation's workspace URL returns 404 for Casey");
+  if ((await p.request.get('http://localhost:3000' + globalThis.__logoUrl)).status() !== 404) throw new Error('Casey could fetch another organisation\'s logo');
+  ok("Casey can't fetch another organisation's logo (404)");
   await ctx.clearCookies();
   // member cannot create workspaces
   await p.goto('http://localhost:3000/online/sign-in');
@@ -68,6 +104,11 @@ const { chromium } = require('playwright');
   if (await p.getByRole('button', { name: 'Create workspace' }).count()) throw new Error('member sees create workspace');
   await p.goto(wsUrl); await p.getByText('Draft brief for summer video', { exact: true }).waitFor({ state: 'attached' });
   ok('member sees the shared workspace but cannot create workspaces');
+  await p.goto(p.url().replace(/\/w\/.*$/, '/settings/brand'));
+  await p.locator('aside img[alt$=" logo"]').waitFor();
+  if (await p.getByLabel(/Logo file/).count()) throw new Error('member can see the logo upload control');
+  await p.getByText(/Only owners and admins of .* can change the logo/).waitFor();
+  ok('member sees the logo but cannot change it');
   // forged cookie
   await ctx.clearCookies();
   await ctx.addCookies([{ name: 'cc_session', value: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwZTVlMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEifQ.x', url: 'http://localhost:3000/online/' }]);

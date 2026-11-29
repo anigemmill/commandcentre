@@ -137,5 +137,27 @@ describe.skipIf(!url)("tenancy and tasks: row level security", () => {
     expect(await as(ownerB, (tx) => tx`update public.org_brand set brand_hex = '#000000' where org_id = ${A} returning org_id`)).toEqual([]);
     await expect(set(ownerA, A, "red;}body{")).rejects.toThrow(/check constraint/);
   });
+
+  it("keeps logo files inside their organisation", async () => {
+    const sha = "a".repeat(64);
+    const addFile = (u: string, org: string, key: string) =>
+      as(u, (tx) => tx`insert into public.files (org_id, storage_key, mime, bytes, sha256, created_by) values (${org}, ${key}, 'image/webp', 100, ${sha}, ${u}) returning id`);
+    await denied(addFile(memberA, A, "orgs/a/logo/1.webp"));
+    await denied(addFile(ownerB, A, "orgs/a/logo/2.webp"));
+    const [{ id: fileA }] = await addFile(ownerA, A, "orgs/a/logo/3.webp");
+    const [{ id: fileB }] = await addFile(ownerB, B, "orgs/b/logo/1.webp");
+    await expect(addFile(ownerA, A, "../escape")).rejects.toThrow(/check constraint/);
+    const setLogo = (u: string, org: string, file: string) =>
+      as(u, (tx) => tx`insert into public.org_logo (org_id, file_id, width, height, mean_hex, updated_by) values (${org}, ${file}, 100, 50, '#ffffff', ${u}) returning org_id`);
+    // org B can't use org A's file as its logo, even knowing the id (composite foreign key)
+    await denied(setLogo(ownerB, B, fileA));
+    expect(await setLogo(ownerA, A, fileA)).toEqual([{ org_id: A }]);
+    await denied(setLogo(memberA, A, fileA));
+    expect(await as(ownerB, (tx) => tx`select * from public.files where id = ${fileA}`)).toEqual([]);
+    expect(await as(ownerB, (tx) => tx`select * from public.org_logo where org_id = ${A}`)).toEqual([]);
+    expect((await as(memberA, (tx) => tx`select file_id from public.org_logo`)).map((r) => r.file_id)).toEqual([fileA]);
+    expect(await as(ownerB, (tx) => tx`delete from public.files where id = ${fileA} returning id`)).toEqual([]);
+    expect(fileB).toBeTruthy();
+  });
 });
 

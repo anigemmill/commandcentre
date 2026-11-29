@@ -1,28 +1,49 @@
+import { BASE_PATH } from "@/base-path";
 import { BrandEditor } from "@/components/brand-editor";
-import { PageHeader } from "@/components/ui";
+import { LogoForm } from "@/components/logo-form";
+import { PageHeader, Section } from "@/components/ui";
 import { requirePrincipal } from "@/server/auth/session";
-import { org, orgBrand } from "@/server/data";
+import { org, orgBrand, orgLogo } from "@/server/data";
+import { storageMode } from "@/server/env";
 
 export const metadata = { title: "Brand · Online" };
 
 export default async function BrandSettings({ params }: { params: Promise<{ orgId: string }> }) {
   const p = await requirePrincipal();
   const { orgId } = await params;
-  const [o, b] = await Promise.all([org(p.userId, orgId), orgBrand(p.userId, orgId)]);
+  const [o, b, logo] = await Promise.all([org(p.userId, orgId), orgBrand(p.userId, orgId), orgLogo(p.userId, orgId)]);
   if (!o) return null;
+  const canEdit = o.org_role === "owner" || o.org_role === "admin";
   return (
     <>
       <PageHeader
         eyebrow="Settings"
         title="Brand"
-        description="Online takes on your business's colours. The layout stays the same for everyone; colours are checked automatically so every screen stays readable."
+        description="Online takes on your business's colours and logo. The layout stays the same for everyone; colours are checked automatically so every screen stays readable."
       />
-      <BrandEditor
-        orgId={orgId}
-        orgName={o.name}
-        canEdit={o.org_role === "owner" || o.org_role === "admin"}
-        initial={{ brand: b.brand, highlight: b.highlight, canvas: b.custom ? (b.canvas ?? "") : "" }}
-      />
+      <div className="flex flex-col gap-16">
+        <Section label="Logo" index={1} className="max-w-2xl">
+          <div className="pt-6">
+            <LogoForm
+              orgId={orgId}
+              orgName={o.name}
+              canEdit={canEdit}
+              enabled={storageMode() !== "none"}
+              current={logo ? `${BASE_PATH}/orgs/${orgId}/logo?v=${logo.sha256.slice(0, 16)}` : null}
+            />
+          </div>
+        </Section>
+        <Section label="Colours" index={2}>
+          <div className="pt-6">
+            <BrandEditor
+              orgId={orgId}
+              orgName={o.name}
+              canEdit={canEdit}
+              initial={{ brand: b.brand, highlight: b.highlight, canvas: b.custom ? (b.canvas ?? "") : "" }}
+            />
+          </div>
+        </Section>
+      </div>
     </>
   );
 }

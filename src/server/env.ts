@@ -23,6 +23,13 @@ const Schema = z.object({
   ACCOUNTS_ISSUER: z.url().optional(),
   ACCOUNTS_CLIENT_ID: z.string().min(1).optional(),
   ACCOUNTS_CLIENT_SECRET: z.string().min(1).optional(),
+  /*
+    File storage (logos now, documents later). "local" = files under CC_STORAGE_DIR (development only);
+    "none" = uploads switched off. Online's own bucket (R2) comes when one exists. Deliberately NOT the
+    R2_* variables: in shared environments those can belong to another product (Reel Deal).
+  */
+  CC_STORAGE: z.enum(["local", "none"]).optional(),
+  CC_STORAGE_DIR: z.string().min(1).default(".data/uploads"),
 });
 
 export type Env = z.infer<typeof Schema>;
@@ -41,6 +48,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     if (!env.DATABASE_URL) problems.push("DATABASE_URL is required in production");
     else if (/@(localhost|127\.0\.0\.1)[:/]/.test(env.DATABASE_URL)) problems.push("DATABASE_URL points at a local database");
     if (source.DEV_IDENTITY === "enabled") problems.push("DEV_IDENTITY must not be enabled in production");
+    if (env.CC_STORAGE === "local") problems.push("CC_STORAGE=local is for development only (a server's local disk isn't durable storage)");
     if (!env.ACCOUNTS_ISSUER || !env.ACCOUNTS_CLIENT_ID || !env.ACCOUNTS_CLIENT_SECRET) problems.push("ACCOUNTS_ISSUER, ACCOUNTS_CLIENT_ID and ACCOUNTS_CLIENT_SECRET are required in production");
     else if (!env.ACCOUNTS_ISSUER.startsWith("https://")) problems.push("ACCOUNTS_ISSUER must use https in production");
     if (problems.length) throw new Error(`Invalid production environment:\n  ${problems.join("\n  ")}`);
@@ -93,4 +101,10 @@ export function accountsConfig() {
     jwksUri: `${issuer}/.well-known/jwks.json`,
     redirectUri: appUrl("/auth/callback"),
   };
+}
+
+/** Which file storage is in use: local disk in development unless switched off; none in production (for now). */
+export function storageMode(): "local" | "none" {
+  const e = env();
+  return e.CC_STORAGE ?? (e.NODE_ENV === "production" ? "none" : "local");
 }

@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   },
   // The floating development indicator covers the sidebar's sign-out control.
   devIndicators: false,
+  // Logo uploads (2 MB, checked in src/server/logo.ts) plus multipart overhead.
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
