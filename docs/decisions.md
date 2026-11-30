@@ -261,6 +261,9 @@ sign-off.
 - **Logos are shown exactly as uploaded** (owner, 30 Nov): no colour block is ever added behind them,
   so a transparent PNG sits straight on the page. If a transparent logo is too close to the page
   colour to see clearly, the Brand page says so and suggests a darker version; the logo isn't changed.
+- **More blue** (owner, 30 Nov): the navigation sits on the calm colour (Outside In: pale blue), so
+  every screen carries a blue column; the OI mark and logo checks are made against it. This uses pale
+  blue a little beyond the guideline's ~10% share, within its role ("calm sections").
 - **The OI mark** is drawn in Outside In's approved colours only: orange in the default theme, brown (or
   off-white on dark pages) for any other business.
 

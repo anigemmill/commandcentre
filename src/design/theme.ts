@@ -41,9 +41,12 @@ export const DEFAULT_BRAND = {
 /** The OI mark's approved colours (guidelines §02): Outside In's own, whatever the business's palette. */
 const MARK = { orange: "#e0421e", brown: "#3b1e19", offWhite: "#f4efe8" };
 const isDefault = (i: BrandInput) => BRAND_FIELDS.every((k) => (normaliseHex(i[k]) ?? null) === (DEFAULT_BRAND[k] ?? null));
-function markColour(input: BrandInput, page: string) {
-  if (isDefault(input) && contrast(MARK.orange, page) >= 3) return MARK.orange;
-  return contrast(MARK.brown, page) >= 3 ? MARK.brown : MARK.offWhite;
+/** The mark sits on the navigation (the calm colour) and on the page: it must read on both. */
+function markColour(input: BrandInput, backs: string[]) {
+  const reads = (c: string) => backs.every((b) => contrast(c, b) >= 3);
+  if (isDefault(input) && reads(MARK.orange)) return MARK.orange;
+  if (reads(MARK.brown)) return MARK.brown;
+  return reads(MARK.offWhite) ? MARK.offWhite : contrast(MARK.brown, backs[0]) >= contrast(MARK.offWhite, backs[0]) ? MARK.brown : MARK.offWhite;
 }
 
 export const BRAND_FIELDS = ["brand", "highlight", "action", "canvas", "ink", "soft"] as const;
@@ -168,7 +171,7 @@ export function buildTheme(input: BrandInput): { light: Palette; dark: Palette }
   L["--cc-elevation-2"] = "0 8px 24px rgb(0 0 0 / 0.08)";
   L["--cc-elevation-3"] = "0 16px 40px rgb(0 0 0 / 0.14)";
   Object.assign(L, band(brand, cream, onBrandMuted, brandLine, highlight, onHighlight));
-  L["--cc-mark"] = markColour(input, L["--cc-bg"]);
+  L["--cc-mark"] = markColour(input, [L["--cc-bg"], L["--cc-surface-muted"]]);
 
   /* Dark mode: brand-tinted near-black; the action colour carries emphasis. */
   const D: Palette = {};
@@ -204,7 +207,7 @@ export function buildTheme(input: BrandInput): { light: Palette; dark: Palette }
   D["--cc-elevation-2"] = ring;
   D["--cc-elevation-3"] = ring;
   Object.assign(D, band(brand, cream, onBrandMuted, brandLine, highlight, onHighlight));
-  D["--cc-mark"] = markColour({ ...input, canvas: "#000000" }, D["--cc-bg"]);
+  D["--cc-mark"] = markColour({ ...input, canvas: "#000000" }, [D["--cc-bg"], D["--cc-surface-muted"]]);
 
   return { light: L, dark: D };
 }
@@ -240,7 +243,7 @@ export const CONTRAST_RULES: [string, string[], number][] = [
   ["--cc-border-control", ["--cc-bg", "--cc-surface"], 3],
   ["--cc-border-strong", ["--cc-bg", "--cc-surface"], 3],
   ["--cc-focus", ["--cc-bg", "--cc-surface"], 3],
-  ["--cc-mark", ["--cc-bg"], 3],
+  ["--cc-mark", ["--cc-surface-muted"], 3],
   ...[1, 2, 3, 4, 5, 6].map((n): [string, string[], number] => [`--cc-chart-${n}`, ["--cc-bg", "--cc-surface"], 3]),
 ];
 

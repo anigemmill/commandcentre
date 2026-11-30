@@ -15,10 +15,10 @@ export default async function BrandSettings({ params }: { params: Promise<{ orgI
   const [o, b, logo] = await Promise.all([org(p.userId, orgId), orgBrand(p.userId, orgId), orgLogo(p.userId, orgId)]);
   if (!o) return null;
   const canEdit = o.org_role === "owner" || o.org_role === "admin";
-  // Logos are shown as uploaded. A transparent logo that barely differs from the page colour gets a
-  // warning here instead of a forced background.
-  const page = buildTheme(b).light["--cc-bg"];
-  const hardToSee = !!logo && logo.transparent && contrast(logo.meanHex, page) < 3;
+  // Logos are shown as uploaded. A transparent logo that barely differs from the navigation's calm
+  // colour (where it sits) gets a warning here instead of a forced background.
+  const nav = buildTheme(b).light["--cc-surface-muted"];
+  const hardToSee = !!logo && logo.transparent && contrast(logo.meanHex, nav) < 3;
   return (
     <>
       <PageHeader

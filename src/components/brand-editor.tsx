@@ -103,7 +103,7 @@ function Preview({ palette, orgName }: { palette: Palette; orgName: string }) {
   return (
     <figure aria-label="Preview of these colours" style={palette as React.CSSProperties} className="self-start border border-line-strong bg-bg text-ink">
       <div className="grid min-h-[27rem] grid-cols-[10.5rem_1fr]">
-        <div className="flex flex-col gap-1 border-r border-line-strong p-4">
+        <div className="flex flex-col gap-1 border-r border-line-strong bg-surface-muted p-4">
           <p className="mb-1 font-display text-lg font-medium tracking-[-0.03em]">Online</p>
           <p className="mb-4 truncate text-xs text-muted">{orgName}</p>
           <span className="rounded-pill bg-nav-selected px-3 py-1.5 text-sm font-medium text-on-nav-selected">Today</span>

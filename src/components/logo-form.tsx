@@ -14,11 +14,11 @@ export function LogoForm({ orgId, current, canEdit, enabled, orgName, hardToSee 
     <form ref={ref} action={action} className="flex flex-col gap-5">
       <input type="hidden" name="org_id" value={orgId} />
       <div className="grid gap-4 sm:grid-cols-2">
-        {(["bg-brand", "bg-bg"] as const).map((bg) => (
+        {(["bg-surface-muted", "bg-brand"] as const).map((bg) => (
           <div key={bg} className={`flex h-28 items-center justify-center border border-line ${bg}`}>
             {shown ? (
               // eslint-disable-next-line @next/next/no-img-element -- preview of the person's own file
-              <img src={shown} alt={`${orgName} logo on ${bg === "bg-brand" ? "the brand colour" : "the page colour"}`} className="max-h-16 max-w-[80%] object-contain" />
+              <img src={shown} alt={`${orgName} logo on ${bg === "bg-brand" ? "the feature colour" : "the menu colour"}`} className="max-h-16 max-w-[80%] object-contain" />
             ) : (
               <span className={`text-sm ${bg === "bg-brand" ? "text-on-brand-muted" : "text-muted"}`}>No logo yet</span>
             )}
@@ -28,7 +28,7 @@ export function LogoForm({ orgId, current, canEdit, enabled, orgName, hardToSee 
       <p className="text-sm text-muted">Your logo is shown exactly as uploaded. A transparent PNG sits straight on the page; nothing is added behind it.</p>
       {hardToSee && !picked && (
         <p role="note" className="border-l-2 border-warning pl-4 text-sm text-ink">
-          This logo is very light against your page colour, so it may be hard to see in the menu. A darker version of the logo (or a page colour with more contrast) will read better.
+          This logo is very close to your menu&apos;s calm colour, so it may be hard to see there. A darker version of the logo (or a calm colour with more contrast) will read better.
         </p>
       )}
       {!enabled ? (

@@ -45,7 +45,7 @@ function NavLink({ href, active, children, nested }: { href: string; active: boo
       className={cx(
         "flex min-h-10 items-center gap-3 rounded-pill px-4 text-base transition-colors duration-(--oi-duration-fast)",
         nested && "min-h-9 pl-11 text-sm",
-        active ? "bg-nav-selected font-medium text-on-nav-selected" : "text-muted hover:bg-surface-muted hover:text-ink",
+        active ? "bg-nav-selected font-medium text-on-nav-selected" : "text-muted hover:bg-bg hover:text-ink",
       )}
     >
       {children}
@@ -121,7 +121,7 @@ export function AppFrame({ nav, children }: { nav: NavData; children: React.Reac
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-(--oi-z-toast) focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <aside className="hidden border-r border-line-strong lg:block">
+      <aside className="hidden border-r border-line-strong bg-surface-muted lg:block">
         <div className="sticky top-0 flex h-screen flex-col px-3 py-8">
           <Brand />
           <div className="mt-10 flex-1">
@@ -129,7 +129,7 @@ export function AppFrame({ nav, children }: { nav: NavData; children: React.Reac
           </div>
         </div>
       </aside>
-      <details className="group border-b border-line-strong lg:hidden">
+      <details className="group border-b border-line-strong bg-surface-muted lg:hidden">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4">
           <Brand />
           <span className="label text-muted group-open:hidden">Menu</span>
