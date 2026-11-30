@@ -6,6 +6,7 @@ import { devIdentityEnabled } from "@/server/auth/dev-issuer";
 import { endSession, requirePrincipal, startDevSession } from "@/server/auth/session";
 import { removeOrgLogo, resetOrgBrand, saveOrgBrand, saveOrgLogo } from "@/server/data";
 import { processLogo } from "@/server/logo";
+import { BRAND_FIELDS } from "@/design/theme";
 import { createObjective, createTask, createWorkspace, deleteTask, devPersonExists, setObjectiveStatus, setTaskStatus } from "@/server/data";
 
 export type FormState = { error?: string; ok?: number } | undefined;
@@ -97,11 +98,7 @@ export async function saveBrandAction(_: FormState, formData: FormData): Promise
   const r =
     formData.get("intent") === "reset"
       ? await resetOrgBrand(p.userId, orgId.data)
-      : await saveOrgBrand(p.userId, orgId.data, {
-          brand: String(formData.get("brand") ?? ""),
-          highlight: String(formData.get("highlight") ?? ""),
-          canvas: String(formData.get("canvas") ?? ""),
-        });
+      : await saveOrgBrand(p.userId, orgId.data, Object.fromEntries(BRAND_FIELDS.map((k) => [k, String(formData.get(k) ?? "")])));
   if ("error" in r) return { error: r.error };
   revalidatePath(`/orgs/${orgId.data}`, "layout");
   return { ok: Date.now() };

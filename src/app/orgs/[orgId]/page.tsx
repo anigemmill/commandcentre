@@ -43,27 +43,27 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
 
   return (
     <>
-      <section aria-labelledby="greeting" className="mb-14 overflow-hidden rounded-xl bg-brand text-on-brand">
+      <section aria-labelledby="greeting" className="mb-16 bg-brand text-on-brand">
         <div className="px-6 pb-8 pt-7 md:px-10 md:pt-9">
-          <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted">
-            <span>[{formatDate(d.today, { weekday: "long", day: "numeric", month: "long" })}]</span>
-            <span>{o.name} / today</span>
+          <div className="flex flex-wrap items-baseline justify-between gap-3 label text-on-brand">
+            <span>[ {formatDate(d.today, { weekday: "long", day: "numeric", month: "long" })} ]</span>
+            <span>[ {o.name} ]</span>
           </div>
-          <h1 id="greeting" className="mt-8 font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.04em] text-on-brand md:text-[4.25rem]">
-            {greeting(now)}, <span className="text-highlight">{first}.</span>
+          <h1 id="greeting" className="mt-10 font-display text-[2.75rem] font-medium leading-[1.0] tracking-[-0.045em] text-highlight md:text-[4.5rem]">
+            {greeting(now)}, <em className="moment">{first}.</em>
           </h1>
-          <p className="mt-4 max-w-[60ch] text-md text-on-brand-muted">{summary}</p>
+          <p className="mt-5 max-w-[60ch] text-md text-on-brand">{summary}</p>
         </div>
         <nav aria-label="At a glance" className="border-t border-brand-line">
           <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
             {pulse.map((item) => (
               <li key={item.label} className="border-b border-brand-line sm:border-r last:border-r-0">
                 <Link href={item.href} className="group block px-6 py-6 md:px-10 lg:px-8">
-                  <span className="flex items-start gap-1 font-display text-[2.75rem] font-medium leading-none tracking-[-0.04em] tabular-nums text-highlight md:text-[3.5rem]">
+                  <span className="flex items-start gap-1 font-display text-[2.75rem] font-medium leading-none tracking-[-0.045em] tabular-nums text-highlight md:text-[3.5rem]">
                     {item.value}
-                    {item.alert && <span className="mt-1 font-mono text-xs tracking-normal text-on-brand" aria-label="needs attention">●</span>}
+                    {item.alert && <span className="mt-1 text-xs tracking-normal text-on-brand" aria-label="needs attention">●</span>}
                   </span>
-                  <span className="mt-3 block font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted group-hover:text-on-brand">{item.label}</span>
+                  <span className="mt-3 block label text-on-brand group-hover:underline">{item.label}</span>
                 </Link>
               </li>
             ))}
@@ -77,7 +77,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
             {d.focus.length === 0 ? (
               <EmptyState>Nothing urgent, overdue or blocked. Use the time for the bigger things.</EmptyState>
             ) : (
-              <ol className="mt-1 divide-y divide-line rounded-xl bg-surface px-6 shadow-1">
+              <ol className="mt-1 divide-y divide-line bg-surface-muted px-6">
                 {d.focus.map((t) => (
                   <li key={t.id} className="flex items-start gap-4 py-4">
                     <span className="pt-1"><TaskStatusIndicator status={t.status} hideLabel /></span>
@@ -106,7 +106,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
                 {d.goals.map((g) => (
                   <li key={g.id} className="grid gap-3 py-5 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-8">
                     <div className="min-w-0">
-                      <p className="font-display text-xl font-medium leading-snug tracking-[-0.02em]">{g.title}</p>
+                      <p className="font-display text-xl font-medium leading-snug tracking-[-0.025em]">{g.title}</p>
                       <p className="mt-1 text-sm text-muted">
                         {g.workspace_name}
                         {g.target_date && <> · by {formatDate(g.target_date, { day: "numeric", month: "short", year: "numeric" })}</>}
@@ -128,7 +128,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
               <ul>
                 {d.upcoming.map((u) => (
                   <li key={`${u.kind}-${u.id}`} className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-line py-3.5 last:border-0">
-                    <time dateTime={u.date} className="font-mono text-xs uppercase tabular-nums leading-6 text-muted">
+                    <time dateTime={u.date} className="text-xs uppercase tabular-nums leading-6 text-muted">
                       {relativeDay(u.date, d.today).length <= 9 ? relativeDay(u.date, d.today) : formatDate(u.date, { day: "numeric", month: "short" })}
                     </time>
                     <div className="min-w-0">
@@ -173,7 +173,7 @@ export default async function Today({ params }: { params: Promise<{ orgId: strin
                   <li key={i} className="text-sm leading-relaxed">
                     {a.actor ? <><span className="text-ink">{a.actor}</span> <span className="text-muted">{a.verb}</span></> : <span className="text-muted">Completed</span>}{" "}
                     <span className="text-ink">{a.title}</span>
-                    <span className="block font-mono text-xs text-muted">
+                    <span className="block text-xs text-muted">
                       {timeAgo(new Date(a.at), now)}
                       {a.verb !== "created workspace" && ` · ${a.workspace_name}`}
                     </span>

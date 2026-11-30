@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { asUser, db } from "./db/client";
 import { devIdentityEnabled } from "./auth/dev-issuer";
-import { DEFAULT_BRAND, normaliseHex } from "@/design/theme";
+import { BRAND_FIELDS, DEFAULT_BRAND, normaliseHex } from "@/design/theme";
 import type { ProcessedLogo } from "./logo";
 import { storage } from "./storage";
 import { OBJECTIVE_STATUSES, TASK_PRIORITIES, TASK_STATUSES } from "./task-options";
@@ -301,27 +301,34 @@ export async function homeDashboard(userId: string, orgId: string) {
 
 /* ---------- Brand colours (theme engine input) ---------- */
 
-export type OrgBrand = { brand: string; highlight: string; canvas: string | null; custom: boolean };
+export type OrgBrand = { brand: string; highlight: string; action: string | null; canvas: string | null; ink: string | null; soft: string | null; custom: boolean };
+const OPTIONAL = ["action", "canvas", "ink", "soft"] as const;
 
 export async function orgBrand(userId: string, orgId: string): Promise<OrgBrand> {
-  const [row] = await asUser(userId, (tx) => tx<{ brand_hex: string; highlight_hex: string; canvas_hex: string | null }[]>`
-    select brand_hex, highlight_hex, canvas_hex from public.org_brand where org_id = ${orgId}`);
+  const [row] = await asUser(userId, (tx) => tx<{ brand_hex: string; highlight_hex: string; action_hex: string | null; canvas_hex: string | null; ink_hex: string | null; soft_hex: string | null }[]>`
+    select brand_hex, highlight_hex, action_hex, canvas_hex, ink_hex, soft_hex from public.org_brand where org_id = ${orgId}`);
   if (!row) return { ...DEFAULT_BRAND, custom: false };
-  return { brand: row.brand_hex, highlight: row.highlight_hex, canvas: row.canvas_hex, custom: true };
+  return { brand: row.brand_hex, highlight: row.highlight_hex, action: row.action_hex, canvas: row.canvas_hex, ink: row.ink_hex, soft: row.soft_hex, custom: true };
 }
 
-export async function saveOrgBrand(userId: string, orgId: string, input: { brand: string; highlight: string; canvas?: string }) {
+export async function saveOrgBrand(userId: string, orgId: string, input: Partial<Record<(typeof BRAND_FIELDS)[number], string>>) {
   const brand = normaliseHex(input.brand);
   const highlight = normaliseHex(input.highlight);
-  const canvas = input.canvas ? normaliseHex(input.canvas) : null;
-  if (!brand || !highlight || (input.canvas && !canvas)) return { error: "Enter colours as six-digit hex values" };
+  const opt: Record<string, string | null> = {};
+  for (const k of OPTIONAL) {
+    const raw = (input[k] ?? "").trim();
+    opt[k] = raw ? normaliseHex(raw) : null;
+    if (raw && !opt[k]) return { error: "Enter colours as six-digit hex values" };
+  }
+  if (!brand || !highlight) return { error: "Enter colours as six-digit hex values" };
   return asUser(userId, async (tx) => {
     const [m] = await tx<{ org_role: string }[]>`select org_role from public.memberships where org_id = ${orgId} and user_id = ${userId} and status = 'active'`;
     if (!m || !["owner", "admin"].includes(m.org_role)) return { error: "Only organisation owners and admins can change brand colours" };
-    await tx`insert into public.org_brand (org_id, brand_hex, highlight_hex, canvas_hex, updated_by)
-             values (${orgId}, ${brand}, ${highlight}, ${canvas}, ${userId})
+    await tx`insert into public.org_brand (org_id, brand_hex, highlight_hex, action_hex, canvas_hex, ink_hex, soft_hex, updated_by)
+             values (${orgId}, ${brand}, ${highlight}, ${opt.action}, ${opt.canvas}, ${opt.ink}, ${opt.soft}, ${userId})
              on conflict (org_id) do update set brand_hex = excluded.brand_hex, highlight_hex = excluded.highlight_hex,
-               canvas_hex = excluded.canvas_hex, updated_by = excluded.updated_by, updated_at = now()`;
+               action_hex = excluded.action_hex, canvas_hex = excluded.canvas_hex, ink_hex = excluded.ink_hex,
+               soft_hex = excluded.soft_hex, updated_by = excluded.updated_by, updated_at = now()`;
     return { ok: true as const };
   });
 }

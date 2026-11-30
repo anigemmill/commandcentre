@@ -16,7 +16,7 @@ export function buttonClass(variant: Variant = "primary", size: "sm" | "md" = "m
     "inline-flex items-center justify-center gap-2 rounded-pill font-medium transition-colors duration-(--oi-duration-fast) disabled:opacity-60 disabled:cursor-not-allowed",
     size === "md" ? "min-h-11 px-5 text-base" : "min-h-8 px-3.5 text-sm",
     variant === "primary" && "bg-action text-on-action hover:bg-action-hover",
-    variant === "secondary" && "border border-ink bg-transparent text-ink hover:bg-surface-muted",
+    variant === "secondary" && "border-[1.5px] border-ink bg-transparent text-ink hover:bg-surface-muted",
     variant === "ghost" && "text-ink hover:bg-surface-muted",
     variant === "danger" && "text-danger hover:bg-surface-muted",
   );
@@ -44,15 +44,15 @@ export function Field({ label, optional, hint, className, children }: { label: s
 
 /* ---------- Typography and structure ---------- */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cx("font-mono text-xs uppercase tracking-[0.08em] text-muted", className)}>{children}</p>;
+  return <p className={cx("label text-muted", className)}>{children}</p>;
 }
 
 export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="flex flex-col gap-6 pb-10 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[72ch]">
-        {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
-        <h1 className="font-display text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] md:text-[3.5rem]">{title}</h1>
+        {eyebrow && <Eyebrow className="mb-4">[ {eyebrow} ]</Eyebrow>}
+        <h1 className="font-display text-[2.75rem] font-medium leading-[1.02] tracking-[-0.04em] md:text-[4rem]">{title}</h1>
         {description && <p className="mt-3 text-md text-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-3">{actions}</div>}
@@ -65,9 +65,9 @@ export function Section({ label, index, id, action, className, children }: { lab
   const headingId = id ?? `s-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <section aria-labelledby={headingId} className={className}>
-      <div className="flex min-h-8 items-end justify-between border-b border-line pb-3">
-        <h2 id={headingId} className="font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted">
-          {index !== undefined && <span aria-hidden="true" className="mr-2 text-ink">{String(index).padStart(2, "0")} /</span>}
+      <div className="flex min-h-8 items-end justify-between border-b border-line-strong pb-3">
+        <h2 id={headingId} className="label text-ink">
+          {index !== undefined && <span aria-hidden="true" className="mr-3 text-accent-ink">[ {String(index).padStart(2, "0")} ]</span>}
           {label}
         </h2>
         {action}
@@ -118,9 +118,9 @@ export function TaskStatusIndicator({ status, hideLabel }: { status: TaskStatus;
 }
 
 export function PriorityLabel({ priority }: { priority: TaskPriority }) {
-  if (priority === "normal" || priority === "low") return <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted">{PRIORITY_LABEL[priority]}</span>;
+  if (priority === "normal" || priority === "low") return <span className="label text-muted">{PRIORITY_LABEL[priority]}</span>;
   return (
-    <span className={cx("font-mono text-xs uppercase tracking-[0.08em]", priority === "urgent" ? "text-danger" : "text-accent-ink")}>
+    <span className={cx("label", priority === "urgent" ? "text-danger" : "text-accent-ink")}>
       {priority === "urgent" ? "▲▲ " : "▲ "}
       {PRIORITY_LABEL[priority]}
     </span>
@@ -128,7 +128,7 @@ export function PriorityLabel({ priority }: { priority: TaskPriority }) {
 }
 
 export function ObjectiveStatusLabel({ status }: { status: ObjectiveStatus }) {
-  return <span className={cx("font-mono text-xs uppercase tracking-[0.08em]", status === "achieved" ? "text-success" : status === "active" ? "text-accent-ink" : "text-muted")}>{OBJECTIVE_STATUS_LABEL[status]}</span>;
+  return <span className={cx("label", status === "achieved" ? "text-success" : status === "active" ? "text-accent-ink" : "text-muted")}>{OBJECTIVE_STATUS_LABEL[status]}</span>;
 }
 
 /** Real progress only: done of total linked tasks. With no linked tasks it says so instead of showing 0%. */
@@ -140,7 +140,7 @@ export function Progress({ done, total, label }: { done: number; total: number; 
       <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} of ${total} tasks done`} className="h-1.5 flex-1 overflow-hidden rounded-pill bg-line">
         <div className="h-full rounded-pill bg-accent-ink" style={{ width: `${pct}%` }} />
       </div>
-      <span className="font-mono text-xs tabular-nums text-muted">{done}/{total}</span>
+      <span className="text-xs font-medium tabular-nums text-muted">{done}/{total}</span>
     </div>
   );
 }
@@ -164,7 +164,7 @@ export function DueLabel({ date, today, done }: { date: string | null; today: st
   if (!date) return <span className="text-sm text-muted">No date</span>;
   const overdue = !done && date < today;
   return (
-    <time dateTime={date} className={cx("font-mono text-xs tabular-nums", overdue ? "text-danger" : date === today ? "text-ink" : "text-muted")}>
+    <time dateTime={date} className={cx("text-xs font-medium tabular-nums", overdue ? "text-danger" : date === today ? "text-ink" : "text-muted")}>
       {relativeDay(date, today)}
     </time>
   );
@@ -180,5 +180,5 @@ export function timeAgo(at: Date, now = new Date()) {
 
 /* ---------- Tables ---------- */
 export const tableClass = "w-full border-collapse text-left text-sm";
-export const thClass = "border-b border-line py-3 pr-4 font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted";
+export const thClass = "border-b border-line py-3 pr-4 label text-muted";
 export const tdClass = "border-b border-line py-3.5 pr-4 align-middle text-base";

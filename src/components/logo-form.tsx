@@ -14,11 +14,11 @@ export function LogoForm({ orgId, current, canEdit, enabled, orgName }: { orgId:
     <form ref={ref} action={action} className="flex flex-col gap-5">
       <input type="hidden" name="org_id" value={orgId} />
       <div className="grid gap-4 sm:grid-cols-2">
-        {(["bg-brand", "bg-surface"] as const).map((bg) => (
-          <div key={bg} className={`flex h-28 items-center justify-center rounded-lg border border-line ${bg}`}>
+        {(["bg-brand", "bg-bg"] as const).map((bg) => (
+          <div key={bg} className={`flex h-28 items-center justify-center border border-line ${bg}`}>
             {shown ? (
               // eslint-disable-next-line @next/next/no-img-element -- preview of the person's own file
-              <img src={shown} alt={`${orgName} logo on ${bg === "bg-brand" ? "the brand colour" : "white"}`} className="max-h-16 max-w-[80%] object-contain" />
+              <img src={shown} alt={`${orgName} logo on ${bg === "bg-brand" ? "the brand colour" : "the page colour"}`} className="max-h-16 max-w-[80%] object-contain" />
             ) : (
               <span className={`text-sm ${bg === "bg-brand" ? "text-on-brand-muted" : "text-muted"}`}>No logo yet</span>
             )}

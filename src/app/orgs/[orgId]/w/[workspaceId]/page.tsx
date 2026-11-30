@@ -33,7 +33,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ orgI
               <span className="group-open:hidden">New task</span>
               <span className="hidden group-open:inline">Close</span>
             </summary>
-            <div className="mt-4 rounded-lg bg-surface p-6 shadow-1">
+            <div className="mt-4 bg-surface-muted p-6">
               <NewTaskForm orgId={orgId} workspaceId={workspaceId} objectives={goals.filter((g) => g.status === "active").map((g) => ({ id: g.id, title: g.title }))} />
             </div>
           </details>
@@ -53,7 +53,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ orgI
               <span className="group-open:hidden">New objective</span>
               <span className="hidden group-open:inline">Close</span>
             </summary>
-            <div className="mt-4 rounded-lg bg-surface p-6 shadow-1">
+            <div className="mt-4 bg-surface-muted p-6">
               <NewObjectiveForm orgId={orgId} workspaceId={workspaceId} />
             </div>
           </details>

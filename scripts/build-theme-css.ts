@@ -17,15 +17,18 @@ const css = `/*
   names generated from its brand colours, scoped to .org-theme) → semantic --color-* (src/app/globals.css).
   Components read semantic utilities only (bg-surface, text-ink, bg-brand …), never --cc-* or hex.
 
-  Default (Outside In) brand: brand ${DEFAULT_BRAND.brand} · highlight ${DEFAULT_BRAND.highlight} · canvas ${DEFAULT_BRAND.canvas}.
+  Default: Outside In, Terracotta Rose (docs/brand/outside-in-guidelines.md): band ${DEFAULT_BRAND.brand},
+  highlight ${DEFAULT_BRAND.highlight}, action ${DEFAULT_BRAND.action}, canvas ${DEFAULT_BRAND.canvas}, ink ${DEFAULT_BRAND.ink}, soft ${DEFAULT_BRAND.soft}.
   Modes: light is the default; dark applies with class "mode-dark" on <html> or a dark device setting.
 */
 :root {
-  /* Typefaces (decisions 2026-11-17: families are per product). Self-hosted by next/font in
-     src/app/layout.tsx, which sets the --cc-face-* variables; the names after them are fallbacks. */
-  --cc-font-display: var(--cc-face-display, "Space Grotesk"), ui-sans-serif, system-ui, sans-serif;
-  --cc-font-body: var(--cc-face-body, "Inter"), ui-sans-serif, system-ui, sans-serif;
-  --cc-font-mono: var(--cc-face-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Typefaces (Outside In guidelines §04, shared by every business): Inter Tight does the work;
+     Instrument Serif Italic adds one human moment per headline. Self-hosted by next/font in
+     src/app/layout.tsx (--cc-face-*). No mono face: data uses Inter Tight's tabular figures. */
+  --cc-font-display: var(--cc-face-sans, "Inter Tight"), ui-sans-serif, system-ui, sans-serif;
+  --cc-font-body: var(--cc-face-sans, "Inter Tight"), ui-sans-serif, system-ui, sans-serif;
+  --cc-font-serif: var(--cc-face-serif, "Instrument Serif"), ui-serif, Georgia, serif;
+  --cc-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Light mode (default) */

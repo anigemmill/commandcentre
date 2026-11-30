@@ -41,9 +41,9 @@ export default async function Tasks({ params, searchParams }: { params: Promise<
             key={v}
             href={v === "open" ? `/orgs/${orgId}/tasks` : `/orgs/${orgId}/tasks?view=${v}`}
             aria-current={v === view ? "page" : undefined}
-            className={cx("rounded-pill border px-4 py-1.5 text-sm", v === view ? "border-brand bg-brand font-medium text-on-brand" : "border-line text-muted hover:border-control hover:text-ink")}
+            className={cx("rounded-pill border px-4 py-1.5 text-sm", v === view ? "border-action bg-action font-medium text-on-action" : "border-line-strong text-ink hover:bg-surface-muted")}
           >
-            {VIEWS[v].label} <span className="font-mono text-xs tabular-nums">{all.filter(pick[v]).length}</span>
+            {VIEWS[v].label} <span className="text-xs font-medium tabular-nums">{all.filter(pick[v]).length}</span>
           </Link>
         ))}
       </nav>

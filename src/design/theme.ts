@@ -1,28 +1,57 @@
 /*
-  Theme engine: one structure, a palette per business (decision 2026-11-29, docs/decisions.md).
+  Theme engine: one structure, a palette per business (decisions 2026-11-29 and 2026-11-30).
 
-  A business gives two colours (and optionally a page tint):
-  - brand:     its deep colour. Fills the navigation, the dashboard's lead panel and progress; used for
-               links and emphasis on light pages.
-  - highlight: its bright colour. Primary buttons, the selected navigation item, key figures on brand
-               panels, soft highlights.
-  - canvas:    optional page background tint (light mode).
+  The structure follows the Outside In brand guidelines (docs/brand/outside-in-guidelines.md); each
+  business supplies its own colours for the same roles:
+  - brand:     the feature band colour (Outside In: maroon). The one band per screen, e.g. Today's
+               greeting.
+  - highlight: type and key figures on the band (Outside In: pink), soft tags.
+  - action:    buttons, the selected navigation item, links and bracket numbers (Outside In: orange).
+               Optional: defaults to the highlight.
+  - canvas:    page background (Outside In: off-white). Optional.
+  - ink:       body text and hairlines (Outside In: brown). Optional: derived from the brand.
+  - soft:      calm surfaces: forms, cards, quiet sections (Outside In: pale blue). Optional.
 
-  Everything else is derived. Each derived colour is pushed lighter or darker until it meets the WCAG
-  2.2 contrast it needs (4.5:1 text, 3:1 controls and focus), so no brand can produce an unreadable
-  screen. Status colours (success, warning, danger, info) are fixed for every business: a red brand
-  must never make everything look overdue. Pure functions, no DOM: used by the server (per-request CSS),
-  the brand settings preview (browser) and the tests.
+  Every derived colour is pushed lighter or darker until it meets the contrast it needs (WCAG 2.2 AA:
+  4.5:1 text, 3:1 controls and focus), so no brand can produce an unreadable screen. Where a brand's own
+  colour falls short (Outside In's orange with cream text is 4.0:1), the nearest passing shade is used.
+  Status colours (success, warning, danger, info) are fixed for every business. Pure functions, no DOM:
+  used by the server (per-request CSS), the brand settings preview (browser) and the tests.
 */
 
-export type BrandInput = { brand: string; highlight: string; canvas?: string | null };
+export type BrandInput = {
+  brand: string;
+  highlight: string;
+  action?: string | null;
+  canvas?: string | null;
+  ink?: string | null;
+  soft?: string | null;
+};
 export type Palette = Record<string, string>; // --cc-* name → value
 
-export const DEFAULT_BRAND: { brand: string; highlight: string; canvas: string } = { brand: "#163328", highlight: "#c6f36b", canvas: "#f3f4ee" };
+/** Outside In, Terracotta Rose (brand guidelines v1.0, Nov 2026). */
+export const DEFAULT_BRAND = {
+  brand: "#6d0101",
+  highlight: "#f9b8cd",
+  action: "#e0421e",
+  canvas: "#f4efe8",
+  ink: "#3b1e19",
+  soft: "#d7e6f2",
+} as const;
+/** The OI mark's approved colours (guidelines §02): Outside In's own, whatever the business's palette. */
+const MARK = { orange: "#e0421e", brown: "#3b1e19", offWhite: "#f4efe8" };
+const isDefault = (i: BrandInput) => BRAND_FIELDS.every((k) => (normaliseHex(i[k]) ?? null) === (DEFAULT_BRAND[k] ?? null));
+function markColour(input: BrandInput, page: string) {
+  if (isDefault(input) && contrast(MARK.orange, page) >= 3) return MARK.orange;
+  return contrast(MARK.brown, page) >= 3 ? MARK.brown : MARK.offWhite;
+}
+
+export const BRAND_FIELDS = ["brand", "highlight", "action", "canvas", "ink", "soft"] as const;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 export const isHex = (v: unknown): v is string => typeof v === "string" && HEX.test(v);
-export function normaliseHex(v: string): string | null {
+export function normaliseHex(v: string | null | undefined): string | null {
+  if (typeof v !== "string") return null;
   const s = v.trim().toLowerCase();
   if (/^#?[0-9a-f]{3}$/.test(s)) return "#" + s.replace("#", "").split("").map((c) => c + c).join("");
   if (/^#?[0-9a-f]{6}$/.test(s)) return s.startsWith("#") ? s : `#${s}`;
@@ -67,8 +96,19 @@ export function ensureContrast(color: string, against: string | string[], target
     }
     return mix(color, end, hi);
   }
-  // Unreachable target (only possible for very high targets against mid greys): best endpoint.
   return order.map((e) => [e, Math.min(...list.map((b) => contrast(e, b)))] as const).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+/** A fill and the text on it, keeping the fill if any candidate text colour already passes. */
+function fillWithText(fill: string, texts: string[], target = 4.5) {
+  for (const t of texts) if (contrast(fill, t) >= target) return { fill, text: t };
+  const t = texts[0];
+  return { fill: ensureContrast(fill, t, target, luminance(t) > luminance(fill) ? "darken" : "lighten"), text: t };
+}
+
+/** Hover shade: moves away from the text colour, so the text stays readable on hover. */
+function hoverOf(fill: string, text: string) {
+  return mix(fill, luminance(text) < luminance(fill) ? "#ffffff" : "#000000", 0.14);
 }
 
 /* ---------- fixed for every business ---------- */
@@ -81,90 +121,95 @@ const CHART_DARK = ["#8fb0d1", "#e0957a", "#7fc2a4", "#d9ae5f", "#c7a2c3"];
 export function buildTheme(input: BrandInput): { light: Palette; dark: Palette } {
   const brandIn = normaliseHex(input.brand) ?? DEFAULT_BRAND.brand;
   const highlightIn = normaliseHex(input.highlight) ?? DEFAULT_BRAND.highlight;
-  const canvasIn = (input.canvas && normaliseHex(input.canvas)) || DEFAULT_BRAND.canvas;
+  const actionIn = normaliseHex(input.action) ?? highlightIn;
+  const canvasIn = normaliseHex(input.canvas) ?? DEFAULT_BRAND.canvas;
+  const inkIn = normaliseHex(input.ink);
+  const softIn = normaliseHex(input.soft);
 
-  // Shared by both modes: the brand panel (navigation, lead panel) and what sits on it.
-  const brand = ensureContrast(brandIn, "#ffffff", 9, "darken");
-  const onBrand = ensureContrast(mix(canvasIn, "#ffffff", 0.5), brand, 9, "lighten");
-  const onBrandMuted = ensureContrast(mix(onBrand, brand, 0.35), brand, 4.5, "lighten");
-  const brandLine = mix(onBrand, brand, 0.82);
+  // The feature band (both modes): brand colour, cream text, highlight type.
+  const brand = ensureContrast(brandIn, "#ffffff", 7, "darken");
+  const cream = ensureContrast(mix(canvasIn, "#ffffff", 0.6), brand, 7, "lighten");
+  const onBrandMuted = ensureContrast(mix(cream, brand, 0.3), brand, 4.5, "lighten");
+  const brandLine = mix(cream, brand, 0.75);
   const highlight = ensureContrast(highlightIn, brand, 4.5, "lighten");
   const onHighlight = ensureContrast(brand, highlight, 4.5, "darken");
 
   /* Light mode */
   const L: Palette = {};
-  L["--cc-bg"] = ensureContrast(canvasIn, "#111111", 14, "lighten");
-  L["--cc-surface"] = "#ffffff";
-  L["--cc-surface-muted"] = mix(L["--cc-bg"], brand, 0.05);
-  L["--cc-surface-raised"] = "#ffffff";
-  const lightBacks = [L["--cc-bg"], L["--cc-surface"], L["--cc-surface-muted"]];
-  L["--cc-text"] = ensureContrast(mix(brand, "#000000", 0.55), lightBacks, 12, "darken");
-  L["--cc-text-muted"] = ensureContrast(mix(L["--cc-text"], L["--cc-bg"], 0.42), lightBacks, 4.5, "darken");
-  L["--cc-text-accent"] = ensureContrast(brand, lightBacks, 4.5, "darken");
-  L["--cc-action"] = highlight;
-  L["--cc-on-action"] = onHighlight;
-  L["--cc-action-hover"] = hoverOf(highlight, onHighlight);
-  L["--cc-secondary"] = L["--cc-surface"];
+  L["--cc-bg"] = ensureContrast(canvasIn, "#111111", 12, "lighten");
+  L["--cc-surface"] = mix(L["--cc-bg"], "#ffffff", 0.55);
+  L["--cc-surface-raised"] = L["--cc-surface"];
+  L["--cc-surface-muted"] = softIn ? ensureContrast(softIn, "#111111", 10, "lighten") : mix(L["--cc-bg"], brand, 0.06);
+  const backs = [L["--cc-bg"], L["--cc-surface"], L["--cc-surface-muted"]];
+  L["--cc-text"] = ensureContrast(inkIn ?? mix(brand, "#000000", 0.5), backs, 7, "darken");
+  L["--cc-text-muted"] = ensureContrast(mix(L["--cc-text"], L["--cc-bg"], 0.4), backs, 4.5, "darken");
+  L["--cc-text-accent"] = ensureContrast(actionIn, backs, 4.5, "darken");
+  const action = fillWithText(actionIn, [cream, L["--cc-text"]]); // brand text colours only; else the fill moves
+  L["--cc-action"] = action.fill;
+  L["--cc-on-action"] = action.text;
+  L["--cc-action-hover"] = hoverOf(action.fill, action.text);
+  L["--cc-secondary"] = "transparent";
   L["--cc-on-secondary"] = L["--cc-text"];
-  L["--cc-accent-soft"] = mix(highlightIn, L["--cc-bg"], 0.72);
-  L["--cc-on-accent-soft"] = ensureContrast(brand, L["--cc-accent-soft"], 4.5, "darken");
-  L["--cc-nav-selected"] = highlight;
-  L["--cc-on-nav-selected"] = onHighlight;
-  L["--cc-border"] = mix(L["--cc-text"], L["--cc-bg"], 0.86);
-  L["--cc-border-control"] = ensureContrast(mix(L["--cc-text"], L["--cc-bg"], 0.55), lightBacks, 3, "darken");
-  L["--cc-focus"] = ensureContrast(brand, lightBacks, 3, "darken");
+  L["--cc-accent-soft"] = mix(highlightIn, L["--cc-bg"], 0.45);
+  L["--cc-on-accent-soft"] = ensureContrast(L["--cc-text"], L["--cc-accent-soft"], 4.5, "darken");
+  L["--cc-nav-selected"] = action.fill;
+  L["--cc-on-nav-selected"] = action.text;
+  L["--cc-border"] = mix(L["--cc-text"], L["--cc-bg"], 0.78);
+  L["--cc-border-strong"] = ensureContrast(L["--cc-text"], backs, 3, "darken");
+  L["--cc-border-control"] = ensureContrast(mix(L["--cc-text"], L["--cc-bg"], 0.45), backs, 3, "darken");
+  L["--cc-focus"] = ensureContrast(action.fill, backs, 3, "darken");
   Object.assign(L, prefixed(STATUS_LIGHT));
-  for (const k of ["success", "warning", "danger", "info"]) L[`--cc-${k}`] = ensureContrast(L[`--cc-${k}`], lightBacks, 4.5, "darken");
+  for (const k of ["success", "warning", "danger", "info"]) L[`--cc-${k}`] = ensureContrast(L[`--cc-${k}`], backs, 4.5, "darken"); // incl. soft surfaces
   L["--cc-chart-1"] = L["--cc-text-accent"];
-  CHART_LIGHT.forEach((c, i) => (L[`--cc-chart-${i + 2}`] = ensureContrast(c, lightBacks, 3, "darken")));
+  CHART_LIGHT.forEach((c, i) => (L[`--cc-chart-${i + 2}`] = ensureContrast(c, backs, 3, "darken")));
   L["--cc-chart-target"] = L["--cc-text"];
-  L["--cc-elevation-1"] = "0 1px 2px rgb(0 0 0 / 0.05), 0 1px 3px rgb(0 0 0 / 0.07)";
-  L["--cc-elevation-2"] = "0 4px 12px rgb(0 0 0 / 0.1)";
-  L["--cc-elevation-3"] = "0 12px 32px rgb(0 0 0 / 0.16)";
-  Object.assign(L, brandPanel(brand, onBrand, onBrandMuted, brandLine, highlight, onHighlight));
+  // Guidelines: hairlines, not shadows.
+  L["--cc-elevation-1"] = "none";
+  L["--cc-elevation-2"] = "0 8px 24px rgb(0 0 0 / 0.08)";
+  L["--cc-elevation-3"] = "0 16px 40px rgb(0 0 0 / 0.14)";
+  Object.assign(L, band(brand, cream, onBrandMuted, brandLine, highlight, onHighlight));
+  L["--cc-mark"] = markColour(input, L["--cc-bg"]);
 
-  /* Dark mode: brand-tinted near-black, highlight carries the action. */
+  /* Dark mode: brand-tinted near-black; the action colour carries emphasis. */
   const D: Palette = {};
-  D["--cc-bg"] = ensureContrast(mix(brand, "#000000", 0.7), "#ffffff", 16, "darken");
+  D["--cc-bg"] = ensureContrast(mix(brand, "#000000", 0.78), "#ffffff", 16, "darken");
   D["--cc-surface"] = mix(D["--cc-bg"], "#ffffff", 0.05);
-  D["--cc-surface-muted"] = mix(D["--cc-bg"], "#ffffff", 0.09);
-  D["--cc-surface-raised"] = D["--cc-surface-muted"];
+  D["--cc-surface-raised"] = mix(D["--cc-bg"], "#ffffff", 0.09);
+  D["--cc-surface-muted"] = mix(D["--cc-bg"], softIn ?? "#ffffff", 0.1);
   const darkBacks = [D["--cc-bg"], D["--cc-surface"], D["--cc-surface-muted"]];
   D["--cc-text"] = ensureContrast(mix(canvasIn, "#ffffff", 0.3), darkBacks, 12, "lighten");
   D["--cc-text-muted"] = ensureContrast(mix(D["--cc-text"], D["--cc-bg"], 0.35), darkBacks, 4.5, "lighten");
-  D["--cc-text-accent"] = ensureContrast(highlightIn, darkBacks, 4.5, "lighten");
-  D["--cc-action"] = ensureContrast(highlightIn, D["--cc-bg"], 3, "lighten");
-  D["--cc-on-action"] = ensureContrast(D["--cc-bg"], D["--cc-action"], 4.5, "darken");
-  D["--cc-action-hover"] = hoverOf(D["--cc-action"], D["--cc-on-action"]);
-  D["--cc-secondary"] = D["--cc-surface-muted"];
+  D["--cc-text-accent"] = ensureContrast(actionIn, darkBacks, 4.5, "lighten");
+  const dAction = fillWithText(ensureContrast(actionIn, D["--cc-bg"], 3, "lighten"), [D["--cc-bg"], "#000000", cream]);
+  D["--cc-action"] = dAction.fill;
+  D["--cc-on-action"] = dAction.text;
+  D["--cc-action-hover"] = hoverOf(dAction.fill, dAction.text);
+  D["--cc-secondary"] = "transparent";
   D["--cc-on-secondary"] = D["--cc-text"];
   D["--cc-accent-soft"] = mix(highlightIn, D["--cc-surface"], 0.82);
   D["--cc-on-accent-soft"] = ensureContrast(D["--cc-text"], D["--cc-accent-soft"], 4.5, "lighten");
-  D["--cc-nav-selected"] = highlight;
-  D["--cc-on-nav-selected"] = onHighlight;
-  D["--cc-border"] = mix(D["--cc-text"], D["--cc-bg"], 0.82);
+  D["--cc-nav-selected"] = dAction.fill;
+  D["--cc-on-nav-selected"] = dAction.text;
+  D["--cc-border"] = mix(D["--cc-text"], D["--cc-bg"], 0.8);
+  D["--cc-border-strong"] = ensureContrast(D["--cc-text"], darkBacks, 3, "lighten");
   D["--cc-border-control"] = ensureContrast(mix(D["--cc-text"], D["--cc-bg"], 0.55), darkBacks, 3, "lighten");
-  D["--cc-focus"] = ensureContrast(highlightIn, darkBacks, 3, "lighten");
+  D["--cc-focus"] = ensureContrast(actionIn, darkBacks, 3, "lighten");
   Object.assign(D, prefixed(STATUS_DARK));
   for (const k of ["success", "warning", "danger", "info"]) D[`--cc-${k}`] = ensureContrast(D[`--cc-${k}`], darkBacks, 4.5, "lighten");
   D["--cc-chart-1"] = D["--cc-text-accent"];
   CHART_DARK.forEach((c, i) => (D[`--cc-chart-${i + 2}`] = ensureContrast(c, darkBacks, 3, "lighten")));
   D["--cc-chart-target"] = D["--cc-text"];
   const ring = `0 0 0 1px ${D["--cc-border"]}`;
-  D["--cc-elevation-1"] = ring;
+  D["--cc-elevation-1"] = "none";
   D["--cc-elevation-2"] = ring;
   D["--cc-elevation-3"] = ring;
-  Object.assign(D, brandPanel(brand, onBrand, onBrandMuted, brandLine, highlight, onHighlight));
+  Object.assign(D, band(brand, cream, onBrandMuted, brandLine, highlight, onHighlight));
+  D["--cc-mark"] = markColour({ ...input, canvas: "#000000" }, D["--cc-bg"]);
 
   return { light: L, dark: D };
 }
 
-/** Hover shade: moves away from the button's text colour, so the text stays readable on hover. */
-function hoverOf(fill: string, text: string) {
-  return mix(fill, luminance(text) < luminance(fill) ? "#ffffff" : "#000000", 0.16);
-}
-
-function brandPanel(brand: string, onBrand: string, onBrandMuted: string, line: string, highlight: string, onHighlight: string): Palette {
+function band(brand: string, onBrand: string, onBrandMuted: string, line: string, highlight: string, onHighlight: string): Palette {
   return {
     "--cc-brand": brand,
     "--cc-on-brand": onBrand,
@@ -180,21 +225,22 @@ const prefixed = (o: Record<string, string>) => Object.fromEntries(Object.entrie
 export const CONTRAST_RULES: [string, string[], number][] = [
   ["--cc-text", ["--cc-bg", "--cc-surface", "--cc-surface-muted"], 4.5],
   ["--cc-text-muted", ["--cc-bg", "--cc-surface", "--cc-surface-muted"], 4.5],
-  ["--cc-text-accent", ["--cc-bg", "--cc-surface"], 4.5],
+  ["--cc-text-accent", ["--cc-bg", "--cc-surface", "--cc-surface-muted"], 4.5],
   ["--cc-on-action", ["--cc-action", "--cc-action-hover"], 4.5],
-  ["--cc-on-secondary", ["--cc-secondary"], 4.5],
   ["--cc-on-accent-soft", ["--cc-accent-soft"], 4.5],
   ["--cc-on-nav-selected", ["--cc-nav-selected"], 4.5],
   ["--cc-on-brand", ["--cc-brand"], 4.5],
   ["--cc-on-brand-muted", ["--cc-brand"], 4.5],
   ["--cc-highlight", ["--cc-brand"], 4.5],
   ["--cc-on-highlight", ["--cc-highlight"], 4.5],
-  ["--cc-success", ["--cc-bg", "--cc-surface"], 4.5],
-  ["--cc-warning", ["--cc-bg", "--cc-surface"], 4.5],
-  ["--cc-danger", ["--cc-bg", "--cc-surface"], 4.5],
-  ["--cc-info", ["--cc-bg", "--cc-surface"], 4.5],
+  ["--cc-success", ["--cc-bg", "--cc-surface", "--cc-surface-muted"], 4.5],
+  ["--cc-warning", ["--cc-bg", "--cc-surface", "--cc-surface-muted"], 4.5],
+  ["--cc-danger", ["--cc-bg", "--cc-surface", "--cc-surface-muted"], 4.5],
+  ["--cc-info", ["--cc-bg", "--cc-surface", "--cc-surface-muted"], 4.5],
   ["--cc-border-control", ["--cc-bg", "--cc-surface"], 3],
+  ["--cc-border-strong", ["--cc-bg", "--cc-surface"], 3],
   ["--cc-focus", ["--cc-bg", "--cc-surface"], 3],
+  ["--cc-mark", ["--cc-bg"], 3],
   ...[1, 2, 3, 4, 5, 6].map((n): [string, string[], number] => [`--cc-chart-${n}`, ["--cc-bg", "--cc-surface"], 3]),
 ];
 

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { devSignIn } from "@/app/actions";
 import { BASE_PATH } from "@/base-path";
+import { OiMark } from "@/components/oi-mark";
 import { buttonClass, Eyebrow } from "@/components/ui";
 import { currentPrincipal, signInOptions } from "@/server/auth/session";
 import { devPeople } from "@/server/data";
@@ -24,8 +25,11 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-16">
-      <Eyebrow>The Outside In · Online</Eyebrow>
-      <h1 className="mt-4 font-display text-3xl tracking-tight">Sign in</h1>
+      <div className="flex items-center gap-3">
+        <OiMark title="Outside In" idPrefix="page-oi" className="h-7 w-auto text-mark" />
+        <Eyebrow>[ Online ]</Eyebrow>
+      </div>
+      <h1 className="mt-6 font-display text-[2.75rem] font-medium leading-none tracking-[-0.04em]">Sign in</h1>
       {error && (
         <p role="alert" className="mt-6 border-l-2 border-danger pl-4 text-base text-ink">
           {ERRORS[error] ?? ERRORS.exchange}
@@ -49,7 +53,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
 
       {options.development && (
         <section aria-labelledby="dev-people" className="mt-14">
-          <h2 id="dev-people" className="font-mono text-xs font-normal uppercase tracking-[0.08em] text-accent-ink">
+          <h2 id="dev-people" className="label text-accent-ink">
             Development only · test people
           </h2>
           <p className="mt-2 text-sm text-muted">No passwords. Not available in production.</p>

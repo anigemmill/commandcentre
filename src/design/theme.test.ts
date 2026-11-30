@@ -6,7 +6,9 @@ import { type BrandInput, buildTheme, contrast, contrastProblems, DEFAULT_BRAND,
   brands: neon, pale, saturated red, mid grey, white, black, identical brand and highlight.
 */
 const BRANDS: [string, BrandInput][] = [
-  ["Outside In default", DEFAULT_BRAND],
+  ["Outside In (Terracotta Rose)", DEFAULT_BRAND],
+  ["forest + lime, no extras", { brand: "#163328", highlight: "#c6f36b" }],
+  ["every optional colour awkward", { brand: "#ffffff", highlight: "#fffff0", action: "#ffff00", canvas: "#000000", ink: "#ffffff", soft: "#111111" }],
   ["forest + green", { brand: "#163300", highlight: "#9fe870" }],
   ["black + neon yellow", { brand: "#111a0a", highlight: "#d6ff00" }],
   ["navy + coral", { brand: "#1d2b5a", highlight: "#ff6b5b", canvas: "#fbf7f2" }],
@@ -39,6 +41,19 @@ describe("theme engine", () => {
     expect(t["--cc-highlight"]).toBe("#9fe870");
   });
 
+  it("uses Outside In's guideline colours as given, deepening only the orange button shade", () => {
+    const t = buildTheme(DEFAULT_BRAND).light;
+    expect(t["--cc-brand"]).toBe("#6d0101"); // maroon band
+    expect(t["--cc-highlight"]).toBe("#f9b8cd"); // pink on maroon
+    expect(t["--cc-bg"]).toBe("#f4efe8"); // off-white
+    expect(t["--cc-text"]).toBe("#3b1e19"); // brown
+    expect(t["--cc-surface-muted"]).toBe("#d7e6f2"); // pale blue
+    // Cream on the guideline orange is 4.0:1; buttons use the nearest orange that reaches 4.5:1.
+    expect(contrast("#e0421e", t["--cc-on-action"])).toBeLessThan(4.5);
+    expect(contrast(t["--cc-action"], t["--cc-on-action"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t["--cc-action"], "#e0421e")).toBeLessThan(1.25);
+  });
+
   it("gives both modes the same set of tokens", () => {
     const { light, dark } = buildTheme(DEFAULT_BRAND);
     expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
@@ -57,4 +72,14 @@ describe("theme engine", () => {
     expect(contrast(c, "#ffffff")).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c, "#ffffff")).toBeLessThan(4.7);
   });
+
+  it("draws the OI mark only in Outside In's approved colours", () => {
+    expect(buildTheme(DEFAULT_BRAND).light["--cc-mark"]).toBe("#e0421e");
+    for (const [, b] of BRANDS) {
+      const { light, dark } = buildTheme(b);
+      for (const p of [light, dark]) expect(["#e0421e", "#3b1e19", "#f4efe8"]).toContain(p["--cc-mark"]);
+    }
+    expect(buildTheme({ brand: "#163328", highlight: "#c6f36b" }).light["--cc-mark"]).toBe("#3b1e19");
+  });
 });
+

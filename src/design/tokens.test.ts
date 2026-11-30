@@ -46,7 +46,7 @@ function contrast(a: string, b: string): number {
 }
 
 // Brand and typeface tokens are not mode-dependent, so dark mode does not redefine them.
-const BRAND = new Set(["--cc-font-display", "--cc-font-body", "--cc-font-mono"]);
+const BRAND = new Set(["--cc-font-display", "--cc-font-body", "--cc-font-serif", "--cc-font-mono"]);
 
 // The same rules the theme engine guarantees for every business (src/design/theme.ts).
 const pairs = CONTRAST_RULES;

@@ -34,6 +34,8 @@
   --color-on-highlight: var(--cc-on-highlight);
   --color-line: var(--cc-border);
   --color-control: var(--cc-border-control);
+  --color-line-strong: var(--cc-border-strong);
+  --color-mark: var(--cc-mark);
   --color-focus: var(--cc-focus);
   --color-success: var(--cc-success);
   --color-warning: var(--cc-warning);
@@ -50,6 +52,7 @@
   --font-display: var(--cc-font-display);
   --font-sans: var(--cc-font-body);
   --font-mono: var(--cc-font-mono);
+  --font-serif: var(--cc-font-serif);
 
   /* Type scale from spec 09 §4 (body 14 px = text-base). */
   --text-xs: var(--oi-text-xs);
@@ -83,8 +86,24 @@ h1,
 h2,
 h3 {
   font-family: var(--cc-font-display);
-  font-weight: var(--oi-weight-semibold);
+  font-weight: var(--oi-weight-medium);
   line-height: var(--oi-leading-heading);
+}
+
+/* Guidelines §04: Instrument Serif Italic, a few words per headline, never a paragraph. */
+em.moment {
+  font-family: var(--cc-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Guidelines §05: small uppercase labels, +8–10% tracking. */
+.label {
+  font-size: var(--oi-text-xs);
+  font-weight: var(--oi-weight-medium);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 /* One visible focus style for every focusable element (spec 09 §3). */

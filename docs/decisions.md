@@ -244,6 +244,23 @@ sign-off.
 - **Look:** brand-colour navigation with a highlight pill for the current page, a brand-colour lead
   panel on Today with large highlight figures, numbered mono section labels, pill-shaped buttons.
 
+## 2026-11-30: the Outside In brand guidelines are the platform default
+
+- **Source:** "Outside In Brand Guidelines" v1.0 (Terracotta Rose), summarised in
+  `docs/brand/outside-in-guidelines.md`. It replaces the forest and lime default of 29 Nov and the
+  typefaces decided on 17 Nov (Space Grotesk, Inter, Geist Mono): Online now uses **Inter Tight** with
+  **Instrument Serif Italic** for one emphasis moment, and no mono face.
+- **Structure for every business** follows the guidelines' layout: light navigation with a hairline
+  edge, one feature band per screen (Today's greeting), bracket labels, pills, square cards, hairlines
+  instead of shadows. Businesses change colours and logo only.
+- **Theme engine roles** (now six): feature band, highlight on the band, action, page, text, calm
+  surface; the last four optional. New `org_brand` columns `action_hex`, `ink_hex`, `soft_hex`.
+- **Accessibility over the guideline in two places:** cream on orange (4.0:1) and orange on off-white
+  (3.7:1) don't meet WCAG AA for normal text, so buttons, links and small labels use the nearest deeper
+  orange. All other guideline colours are used exactly.
+- **The OI mark** is drawn in Outside In's approved colours only: orange in the default theme, brown (or
+  off-white on dark pages) for any other business.
+
 ## Open questions for the owner
 
 1. ~~`accounts-dev` correction~~: done 19 Nov (recreated).

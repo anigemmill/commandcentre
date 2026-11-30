@@ -5,145 +5,154 @@
   names generated from its brand colours, scoped to .org-theme) → semantic --color-* (src/app/globals.css).
   Components read semantic utilities only (bg-surface, text-ink, bg-brand …), never --cc-* or hex.
 
-  Default (Outside In) brand: brand #163328 · highlight #c6f36b · canvas #f3f4ee.
+  Default: Outside In, Terracotta Rose (docs/brand/outside-in-guidelines.md): band #6d0101,
+  highlight #f9b8cd, action #e0421e, canvas #f4efe8, ink #3b1e19, soft #d7e6f2.
   Modes: light is the default; dark applies with class "mode-dark" on <html> or a dark device setting.
 */
 :root {
-  /* Typefaces (decisions 2026-11-17: families are per product). Self-hosted by next/font in
-     src/app/layout.tsx, which sets the --cc-face-* variables; the names after them are fallbacks. */
-  --cc-font-display: var(--cc-face-display, "Space Grotesk"), ui-sans-serif, system-ui, sans-serif;
-  --cc-font-body: var(--cc-face-body, "Inter"), ui-sans-serif, system-ui, sans-serif;
-  --cc-font-mono: var(--cc-face-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Typefaces (Outside In guidelines §04, shared by every business): Inter Tight does the work;
+     Instrument Serif Italic adds one human moment per headline. Self-hosted by next/font in
+     src/app/layout.tsx (--cc-face-*). No mono face: data uses Inter Tight's tabular figures. */
+  --cc-font-display: var(--cc-face-sans, "Inter Tight"), ui-sans-serif, system-ui, sans-serif;
+  --cc-font-body: var(--cc-face-sans, "Inter Tight"), ui-sans-serif, system-ui, sans-serif;
+  --cc-font-serif: var(--cc-face-serif, "Instrument Serif"), ui-serif, Georgia, serif;
+  --cc-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Light mode (default) */
 :root {
   color-scheme: light;
-  --cc-bg: #f3f4ee;
-  --cc-surface: #ffffff;
-  --cc-surface-muted: #e8eae4;
-  --cc-surface-raised: #ffffff;
-  --cc-text: #0a1712;
-  --cc-text-muted: #646b66;
-  --cc-text-accent: #163328;
-  --cc-action: #c6f36b;
-  --cc-on-action: #163328;
-  --cc-action-hover: #cff583;
-  --cc-secondary: #ffffff;
-  --cc-on-secondary: #0a1712;
-  --cc-accent-soft: #e6f4c9;
-  --cc-on-accent-soft: #163328;
-  --cc-nav-selected: #c6f36b;
-  --cc-on-nav-selected: #163328;
-  --cc-border: #d2d5cf;
-  --cc-border-control: #818782;
-  --cc-focus: #163328;
+  --cc-bg: #f4efe8;
+  --cc-surface: #faf8f5;
+  --cc-surface-raised: #faf8f5;
+  --cc-surface-muted: #d7e6f2;
+  --cc-text: #3b1e19;
+  --cc-text-muted: #73625d;
+  --cc-text-accent: #ba3719;
+  --cc-action: #d13e1c;
+  --cc-on-action: #fbf9f6;
+  --cc-action-hover: #b43518;
+  --cc-secondary: transparent;
+  --cc-on-secondary: #3b1e19;
+  --cc-accent-soft: #f7d1d9;
+  --cc-on-accent-soft: #3b1e19;
+  --cc-nav-selected: #d13e1c;
+  --cc-on-nav-selected: #fbf9f6;
+  --cc-border: #cbc1ba;
+  --cc-border-strong: #3b1e19;
+  --cc-border-control: #8e7c76;
+  --cc-focus: #d13e1c;
   --cc-success: #2f6b45;
   --cc-warning: #8a5a00;
   --cc-danger: #a33a2b;
   --cc-info: #2d5b7a;
-  --cc-chart-1: #163328;
+  --cc-chart-1: #ba3719;
   --cc-chart-2: #3e5c7a;
   --cc-chart-3: #a0523a;
   --cc-chart-4: #55695a;
   --cc-chart-5: #9a6a12;
   --cc-chart-6: #6e4d6b;
-  --cc-chart-target: #0a1712;
-  --cc-elevation-1: 0 1px 2px rgb(0 0 0 / 0.05), 0 1px 3px rgb(0 0 0 / 0.07);
-  --cc-elevation-2: 0 4px 12px rgb(0 0 0 / 0.1);
-  --cc-elevation-3: 0 12px 32px rgb(0 0 0 / 0.16);
-  --cc-brand: #163328;
-  --cc-on-brand: #f9faf7;
-  --cc-on-brand-muted: #aab4af;
-  --cc-brand-line: #3f574d;
-  --cc-highlight: #c6f36b;
-  --cc-on-highlight: #163328;
+  --cc-chart-target: #3b1e19;
+  --cc-elevation-1: none;
+  --cc-elevation-2: 0 8px 24px rgb(0 0 0 / 0.08);
+  --cc-elevation-3: 0 16px 40px rgb(0 0 0 / 0.14);
+  --cc-brand: #6d0101;
+  --cc-on-brand: #fbf9f6;
+  --cc-on-brand-muted: #d0afad;
+  --cc-brand-line: #913f3e;
+  --cc-highlight: #f9b8cd;
+  --cc-on-highlight: #6d0101;
+  --cc-mark: #e0421e;
 }
 
 /* Dark mode. Same declarations in both selectors. */
 @media (prefers-color-scheme: dark) {
   :root:not(.mode-light) {
     color-scheme: dark;
-    --cc-bg: #070f0c;
-    --cc-surface: #131b18;
-    --cc-surface-muted: #1d2522;
-    --cc-surface-raised: #1d2522;
-    --cc-text: #f7f7f3;
-    --cc-text-muted: #a3a6a2;
-    --cc-text-accent: #c6f36b;
-    --cc-action: #c6f36b;
-    --cc-on-action: #070f0c;
-    --cc-action-hover: #cff583;
-    --cc-secondary: #1d2522;
-    --cc-on-secondary: #f7f7f3;
-    --cc-accent-soft: #334227;
-    --cc-on-accent-soft: #f7f7f3;
-    --cc-nav-selected: #c6f36b;
-    --cc-on-nav-selected: #163328;
-    --cc-border: #323936;
-    --cc-border-control: #737774;
-    --cc-focus: #c6f36b;
+    --cc-bg: #180000;
+    --cc-surface: #240d0d;
+    --cc-surface-raised: #2d1717;
+    --cc-surface-muted: #2b1718;
+    --cc-text: #f7f4ef;
+    --cc-text-muted: #a99f9b;
+    --cc-text-accent: #e35433;
+    --cc-action: #e0421e;
+    --cc-on-action: #180000;
+    --cc-action-hover: #e45c3e;
+    --cc-secondary: transparent;
+    --cc-on-secondary: #f7f4ef;
+    --cc-accent-soft: #4a2c30;
+    --cc-on-accent-soft: #f7f4ef;
+    --cc-nav-selected: #e0421e;
+    --cc-on-nav-selected: #180000;
+    --cc-border: #453130;
+    --cc-border-strong: #f7f4ef;
+    --cc-border-control: #7c6e6c;
+    --cc-focus: #e0421e;
     --cc-success: #9fd1ae;
     --cc-warning: #e6c07a;
     --cc-danger: #f0a493;
     --cc-info: #9ec3dd;
-    --cc-chart-1: #c6f36b;
+    --cc-chart-1: #e35433;
     --cc-chart-2: #8fb0d1;
     --cc-chart-3: #e0957a;
     --cc-chart-4: #7fc2a4;
     --cc-chart-5: #d9ae5f;
     --cc-chart-6: #c7a2c3;
-    --cc-chart-target: #f7f7f3;
-    --cc-elevation-1: 0 0 0 1px #323936;
-    --cc-elevation-2: 0 0 0 1px #323936;
-    --cc-elevation-3: 0 0 0 1px #323936;
-    --cc-brand: #163328;
-    --cc-on-brand: #f9faf7;
-    --cc-on-brand-muted: #aab4af;
-    --cc-brand-line: #3f574d;
-    --cc-highlight: #c6f36b;
-    --cc-on-highlight: #163328;
+    --cc-chart-target: #f7f4ef;
+    --cc-elevation-1: none;
+    --cc-elevation-2: 0 0 0 1px #453130;
+    --cc-elevation-3: 0 0 0 1px #453130;
+    --cc-brand: #6d0101;
+    --cc-on-brand: #fbf9f6;
+    --cc-on-brand-muted: #d0afad;
+    --cc-brand-line: #913f3e;
+    --cc-highlight: #f9b8cd;
+    --cc-on-highlight: #6d0101;
+    --cc-mark: #f4efe8;
   }
 }
 :root.mode-dark {
   color-scheme: dark;
-  --cc-bg: #070f0c;
-  --cc-surface: #131b18;
-  --cc-surface-muted: #1d2522;
-  --cc-surface-raised: #1d2522;
-  --cc-text: #f7f7f3;
-  --cc-text-muted: #a3a6a2;
-  --cc-text-accent: #c6f36b;
-  --cc-action: #c6f36b;
-  --cc-on-action: #070f0c;
-  --cc-action-hover: #cff583;
-  --cc-secondary: #1d2522;
-  --cc-on-secondary: #f7f7f3;
-  --cc-accent-soft: #334227;
-  --cc-on-accent-soft: #f7f7f3;
-  --cc-nav-selected: #c6f36b;
-  --cc-on-nav-selected: #163328;
-  --cc-border: #323936;
-  --cc-border-control: #737774;
-  --cc-focus: #c6f36b;
+  --cc-bg: #180000;
+  --cc-surface: #240d0d;
+  --cc-surface-raised: #2d1717;
+  --cc-surface-muted: #2b1718;
+  --cc-text: #f7f4ef;
+  --cc-text-muted: #a99f9b;
+  --cc-text-accent: #e35433;
+  --cc-action: #e0421e;
+  --cc-on-action: #180000;
+  --cc-action-hover: #e45c3e;
+  --cc-secondary: transparent;
+  --cc-on-secondary: #f7f4ef;
+  --cc-accent-soft: #4a2c30;
+  --cc-on-accent-soft: #f7f4ef;
+  --cc-nav-selected: #e0421e;
+  --cc-on-nav-selected: #180000;
+  --cc-border: #453130;
+  --cc-border-strong: #f7f4ef;
+  --cc-border-control: #7c6e6c;
+  --cc-focus: #e0421e;
   --cc-success: #9fd1ae;
   --cc-warning: #e6c07a;
   --cc-danger: #f0a493;
   --cc-info: #9ec3dd;
-  --cc-chart-1: #c6f36b;
+  --cc-chart-1: #e35433;
   --cc-chart-2: #8fb0d1;
   --cc-chart-3: #e0957a;
   --cc-chart-4: #7fc2a4;
   --cc-chart-5: #d9ae5f;
   --cc-chart-6: #c7a2c3;
-  --cc-chart-target: #f7f7f3;
-  --cc-elevation-1: 0 0 0 1px #323936;
-  --cc-elevation-2: 0 0 0 1px #323936;
-  --cc-elevation-3: 0 0 0 1px #323936;
-  --cc-brand: #163328;
-  --cc-on-brand: #f9faf7;
-  --cc-on-brand-muted: #aab4af;
-  --cc-brand-line: #3f574d;
-  --cc-highlight: #c6f36b;
-  --cc-on-highlight: #163328;
+  --cc-chart-target: #f7f4ef;
+  --cc-elevation-1: none;
+  --cc-elevation-2: 0 0 0 1px #453130;
+  --cc-elevation-3: 0 0 0 1px #453130;
+  --cc-brand: #6d0101;
+  --cc-on-brand: #fbf9f6;
+  --cc-on-brand-muted: #d0afad;
+  --cc-brand-line: #913f3e;
+  --cc-highlight: #f9b8cd;
+  --cc-on-highlight: #6d0101;
+  --cc-mark: #f4efe8;
 }

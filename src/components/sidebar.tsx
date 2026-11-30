@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { OiMark } from "@/components/oi-mark";
 import { cx } from "@/components/ui";
 
 /*
@@ -18,7 +19,7 @@ export type NavData = {
   signOut: (formData: FormData) => Promise<void>;
   devSession: boolean;
   canEditBrand: boolean;
-  logo: { url: string; width: number; height: number; tile: boolean } | null;
+  logo: { url: string; width: number; height: number; tile: "brand" | "surface" | null } | null;
 };
 
 const icons = {
@@ -44,7 +45,7 @@ function NavLink({ href, active, children, nested }: { href: string; active: boo
       className={cx(
         "flex min-h-10 items-center gap-3 rounded-pill px-4 text-base transition-colors duration-(--oi-duration-fast)",
         nested && "min-h-9 pl-11 text-sm",
-        active ? "bg-nav-selected font-medium text-on-nav-selected" : "text-on-brand-muted hover:bg-brand-line hover:text-on-brand",
+        active ? "bg-nav-selected font-medium text-on-nav-selected" : "text-muted hover:bg-surface-muted hover:text-ink",
       )}
     >
       {children}
@@ -65,10 +66,10 @@ function NavBody({ nav }: { nav: NavData }) {
     <div className="flex h-full flex-col">
       <div className="px-3 pb-6">
         {nav.logo && <OrgLogo logo={nav.logo} name={nav.orgName} />}
-        <p className="font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted">[{nav.orgRole}]</p>
-        <p className="mt-1 font-display text-lg font-medium leading-tight text-on-brand">{nav.orgName}</p>
+        <p className="label text-muted">[ {nav.orgRole} ]</p>
+        <p className="mt-1 font-display text-lg font-medium leading-tight tracking-[-0.02em] text-ink">{nav.orgName}</p>
         {nav.multipleOrgs && (
-          <Link href="/orgs" className="mt-1 inline-block text-sm text-on-brand-muted underline decoration-brand-line underline-offset-4 hover:text-on-brand">
+          <Link href="/orgs" className="mt-1 inline-block text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink">
             Switch organisation
           </Link>
         )}
@@ -98,14 +99,14 @@ function NavBody({ nav }: { nav: NavData }) {
           Brand
         </NavLink>
       </div>
-      <div className="mt-4 border-t border-brand-line px-4 pt-4">
-        <p className="text-sm font-medium text-on-brand">{nav.personName}</p>
-        <p className="truncate text-xs text-on-brand-muted">{nav.personEmail}</p>
+      <div className="mt-4 border-t border-line px-4 pt-4">
+        <p className="text-sm font-medium text-ink">{nav.personName}</p>
+        <p className="truncate text-xs text-muted">{nav.personEmail}</p>
         <form action={nav.signOut} className="mt-2">
-          <button className="text-sm text-on-brand-muted underline decoration-brand-line underline-offset-4 hover:text-on-brand">Sign out</button>
+          <button className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink">Sign out</button>
         </form>
         {nav.devSession && (
-          <p role="note" className="mt-4 font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-highlight">
+          <p role="note" className="mt-4 label leading-relaxed text-accent-ink">
             Development sign-in · test data
           </p>
         )}
@@ -120,7 +121,7 @@ export function AppFrame({ nav, children }: { nav: NavData; children: React.Reac
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-(--oi-z-toast) focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <aside className="hidden bg-brand lg:block">
+      <aside className="hidden border-r border-line-strong lg:block">
         <div className="sticky top-0 flex h-screen flex-col px-3 py-8">
           <Brand />
           <div className="mt-10 flex-1">
@@ -128,11 +129,11 @@ export function AppFrame({ nav, children }: { nav: NavData; children: React.Reac
           </div>
         </div>
       </aside>
-      <details className="group bg-brand lg:hidden">
+      <details className="group border-b border-line-strong lg:hidden">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4">
           <Brand />
-          <span className="font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted group-open:hidden">Menu</span>
-          <span className="hidden font-mono text-xs uppercase tracking-[0.08em] text-on-brand-muted group-open:inline">Close</span>
+          <span className="label text-muted group-open:hidden">Menu</span>
+          <span className="hidden label text-muted group-open:inline">Close</span>
         </summary>
         <div className="px-1 pb-6">
           <NavBody nav={nav} />
@@ -147,7 +148,7 @@ export function AppFrame({ nav, children }: { nav: NavData; children: React.Reac
 
 export function OrgLogo({ logo, name, className }: { logo: NonNullable<NavData["logo"]>; name: string; className?: string }) {
   return (
-    <span className={cx("mb-4 inline-flex max-w-full", logo.tile && "rounded-lg bg-surface p-2.5", className)}>
+    <span className={cx("mb-4 inline-flex max-w-full", logo.tile === "brand" && "bg-brand p-3", logo.tile === "surface" && "border border-line bg-surface p-3", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- authenticated, already-optimised image */}
       <img src={logo.url} alt={`${name} logo`} width={logo.width} height={logo.height} className="h-auto max-h-12 w-auto max-w-[11rem] object-contain object-left" />
     </span>
@@ -156,9 +157,12 @@ export function OrgLogo({ logo, name, className }: { logo: NonNullable<NavData["
 
 function Brand() {
   return (
-    <div className="px-4">
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-on-brand-muted">The Outside In</p>
-      <p className="font-display text-2xl font-semibold tracking-[-0.03em] text-highlight">Online</p>
+    <div className="flex items-center gap-3 px-4">
+      <OiMark title={null} idPrefix="nav-oi" className="h-6 w-auto text-mark" />
+      <div className="leading-none">
+        <p className="label text-[10px] text-muted">Outside In</p>
+        <p className="mt-0.5 font-display text-xl font-medium tracking-[-0.03em] text-ink">Online</p>
+      </div>
     </div>
   );
 }

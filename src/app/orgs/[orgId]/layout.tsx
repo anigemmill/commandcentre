@@ -15,8 +15,11 @@ export default async function OrgLayout({ params, children }: { params: Promise<
   const org = orgs.find((o) => o.id === orgId);
   if (!org || !person) notFound();
   const [spaces, brand, logo] = await Promise.all([workspaces(p.userId, orgId), orgBrand(p.userId, orgId), orgLogo(p.userId, orgId)]);
-  // A logo that doesn't stand out on the brand colour sits on a light tile instead.
-  const panel = buildTheme(brand).light["--cc-brand"];
+  // The sidebar is the page colour. A logo that doesn't stand out on it sits on a tile: the brand
+  // colour for a light logo, a plain light tile otherwise.
+  const theme = buildTheme(brand).light;
+  const tile = (mean: string) =>
+    contrast(mean, theme["--cc-bg"]) >= 3 ? null : contrast(mean, theme["--cc-brand"]) >= 3 ? ("brand" as const) : ("surface" as const);
   return (
     <>
       {/* This organisation's palette, generated from its brand colours (validated hex only). */}
@@ -37,7 +40,7 @@ export default async function OrgLayout({ params, children }: { params: Promise<
           url: `${BASE_PATH}/orgs/${orgId}/logo?v=${logo.sha256.slice(0, 16)}`,
           width: logo.width,
           height: logo.height,
-          tile: contrast(logo.meanHex, panel) < 3,
+          tile: tile(logo.meanHex),
         },
       }}
     >

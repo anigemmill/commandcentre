@@ -39,7 +39,8 @@ export default async function BrandSettings({ params }: { params: Promise<{ orgI
               orgId={orgId}
               orgName={o.name}
               canEdit={canEdit}
-              initial={{ brand: b.brand, highlight: b.highlight, canvas: b.custom ? (b.canvas ?? "") : "" }}
+              custom={b.custom}
+              initial={{ brand: b.brand, highlight: b.highlight, action: b.action ?? "", canvas: b.canvas ?? "", ink: b.ink ?? "", soft: b.soft ?? "" }}
             />
           </div>
         </Section>
