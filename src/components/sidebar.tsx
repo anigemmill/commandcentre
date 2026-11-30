@@ -19,7 +19,7 @@ export type NavData = {
   signOut: (formData: FormData) => Promise<void>;
   devSession: boolean;
   canEditBrand: boolean;
-  logo: { url: string; width: number; height: number; tile: "brand" | "surface" | null } | null;
+  logo: { url: string; width: number; height: number } | null;
 };
 
 const icons = {
@@ -148,7 +148,8 @@ export function AppFrame({ nav, children }: { nav: NavData; children: React.Reac
 
 export function OrgLogo({ logo, name, className }: { logo: NonNullable<NavData["logo"]>; name: string; className?: string }) {
   return (
-    <span className={cx("mb-4 inline-flex max-w-full", logo.tile === "brand" && "bg-brand p-3", logo.tile === "surface" && "border border-line bg-surface p-3", className)}>
+    // Shown exactly as uploaded: a transparent logo sits straight on the page, never on a forced block.
+    <span className={cx("mb-4 inline-flex max-w-full", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- authenticated, already-optimised image */}
       <img src={logo.url} alt={`${name} logo`} width={logo.width} height={logo.height} className="h-auto max-h-12 w-auto max-w-[11rem] object-contain object-left" />
     </span>

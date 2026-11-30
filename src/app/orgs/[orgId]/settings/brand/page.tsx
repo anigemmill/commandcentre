@@ -5,6 +5,7 @@ import { PageHeader, Section } from "@/components/ui";
 import { requirePrincipal } from "@/server/auth/session";
 import { org, orgBrand, orgLogo } from "@/server/data";
 import { storageMode } from "@/server/env";
+import { buildTheme, contrast } from "@/design/theme";
 
 export const metadata = { title: "Brand · Online" };
 
@@ -14,6 +15,10 @@ export default async function BrandSettings({ params }: { params: Promise<{ orgI
   const [o, b, logo] = await Promise.all([org(p.userId, orgId), orgBrand(p.userId, orgId), orgLogo(p.userId, orgId)]);
   if (!o) return null;
   const canEdit = o.org_role === "owner" || o.org_role === "admin";
+  // Logos are shown as uploaded. A transparent logo that barely differs from the page colour gets a
+  // warning here instead of a forced background.
+  const page = buildTheme(b).light["--cc-bg"];
+  const hardToSee = !!logo && logo.transparent && contrast(logo.meanHex, page) < 3;
   return (
     <>
       <PageHeader
@@ -29,6 +34,7 @@ export default async function BrandSettings({ params }: { params: Promise<{ orgI
               orgName={o.name}
               canEdit={canEdit}
               enabled={storageMode() !== "none"}
+              hardToSee={hardToSee}
               current={logo ? `${BASE_PATH}/orgs/${orgId}/logo?v=${logo.sha256.slice(0, 16)}` : null}
             />
           </div>

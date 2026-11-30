@@ -28,6 +28,17 @@ describe("logo upload checks", () => {
     expect(r.ok && r.logo.meanHex).toBe("#ffffff");
   });
 
+  it("knows whether a logo has transparent areas", async () => {
+    const opaque = await processLogo(await solid(200, 100, "jpeg"));
+    expect(opaque.ok && opaque.logo.transparent).toBe(false);
+    const cutout = await sharp({ create: { width: 200, height: 100, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: await solid(100, 50, "png"), left: 50, top: 25 }])
+      .png()
+      .toBuffer();
+    const t = await processLogo(cutout);
+    expect(t.ok && t.logo.transparent).toBe(true);
+  });
+
   it("drops metadata from the stored file", async () => {
     const withExif = await sharp(await solid(200, 200, "jpeg")).withMetadata({ exif: { IFD0: { Copyright: "secret-gps-and-camera" } } }).jpeg().toBuffer();
     expect(withExif.toString("latin1")).toContain("secret-gps-and-camera");

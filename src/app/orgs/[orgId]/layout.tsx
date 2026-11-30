@@ -4,7 +4,7 @@ import { signOut } from "@/app/actions";
 import { AppFrame } from "@/components/sidebar";
 import { requirePrincipal } from "@/server/auth/session";
 import { BASE_PATH } from "@/base-path";
-import { buildTheme, contrast, themeCss } from "@/design/theme";
+import { themeCss } from "@/design/theme";
 import { me, myOrgs, orgBrand, orgLogo, workspaces } from "@/server/data";
 
 export default async function OrgLayout({ params, children }: { params: Promise<{ orgId: string }>; children: React.ReactNode }) {
@@ -15,11 +15,6 @@ export default async function OrgLayout({ params, children }: { params: Promise<
   const org = orgs.find((o) => o.id === orgId);
   if (!org || !person) notFound();
   const [spaces, brand, logo] = await Promise.all([workspaces(p.userId, orgId), orgBrand(p.userId, orgId), orgLogo(p.userId, orgId)]);
-  // The sidebar is the page colour. A logo that doesn't stand out on it sits on a tile: the brand
-  // colour for a light logo, a plain light tile otherwise.
-  const theme = buildTheme(brand).light;
-  const tile = (mean: string) =>
-    contrast(mean, theme["--cc-bg"]) >= 3 ? null : contrast(mean, theme["--cc-brand"]) >= 3 ? ("brand" as const) : ("surface" as const);
   return (
     <>
       {/* This organisation's palette, generated from its brand colours (validated hex only). */}
@@ -40,7 +35,6 @@ export default async function OrgLayout({ params, children }: { params: Promise<
           url: `${BASE_PATH}/orgs/${orgId}/logo?v=${logo.sha256.slice(0, 16)}`,
           width: logo.width,
           height: logo.height,
-          tile: tile(logo.meanHex),
         },
       }}
     >

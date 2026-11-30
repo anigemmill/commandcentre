@@ -342,11 +342,11 @@ export async function resetOrgBrand(userId: string, orgId: string) {
 
 /* ---------- Logo ---------- */
 
-export type OrgLogo = { fileId: string; storageKey: string; width: number; height: number; meanHex: string; sha256: string };
+export type OrgLogo = { fileId: string; storageKey: string; width: number; height: number; meanHex: string; sha256: string; transparent: boolean };
 
 export async function orgLogo(userId: string, orgId: string): Promise<OrgLogo | null> {
   const [row] = await asUser(userId, (tx) => tx<OrgLogo[]>`
-    select l.file_id as "fileId", f.storage_key as "storageKey", l.width, l.height, l.mean_hex as "meanHex", f.sha256
+    select l.file_id as "fileId", f.storage_key as "storageKey", l.width, l.height, l.mean_hex as "meanHex", f.sha256, l.transparent
     from public.org_logo l join public.files f on f.id = l.file_id and f.org_id = l.org_id
     where l.org_id = ${orgId}`);
   return row ?? null;
@@ -373,10 +373,10 @@ export async function saveOrgLogo(userId: string, orgId: string, logo: Processed
         returning id`;
       // The same logo uploaded again: reuse its row (people can't update files, only add them).
       const file = inserted ?? (await tx<{ id: string }[]>`select id from public.files where storage_key = ${key} and org_id = ${orgId}`)[0];
-      await tx`insert into public.org_logo (org_id, file_id, width, height, mean_hex, updated_by)
-               values (${orgId}, ${file.id}, ${logo.width}, ${logo.height}, ${logo.meanHex}, ${userId})
+      await tx`insert into public.org_logo (org_id, file_id, width, height, mean_hex, transparent, updated_by)
+               values (${orgId}, ${file.id}, ${logo.width}, ${logo.height}, ${logo.meanHex}, ${logo.transparent}, ${userId})
                on conflict (org_id) do update set file_id = excluded.file_id, width = excluded.width, height = excluded.height,
-                 mean_hex = excluded.mean_hex, updated_by = excluded.updated_by, updated_at = now()`;
+                 mean_hex = excluded.mean_hex, transparent = excluded.transparent, updated_by = excluded.updated_by, updated_at = now()`;
       if (old && old.file_id !== file.id) await tx`delete from public.files where id = ${old.file_id}`;
       return old && old.file_id !== file.id ? old.storage_key : null;
     });

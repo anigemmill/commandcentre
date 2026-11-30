@@ -4,7 +4,7 @@ import { logoAction } from "@/app/actions";
 import { Button } from "@/components/ui";
 
 /* Upload or remove the organisation's logo. Checks happen on the server (src/server/logo.ts). */
-export function LogoForm({ orgId, current, canEdit, enabled, orgName }: { orgId: string; current: string | null; canEdit: boolean; enabled: boolean; orgName: string }) {
+export function LogoForm({ orgId, current, canEdit, enabled, orgName, hardToSee }: { orgId: string; current: string | null; canEdit: boolean; enabled: boolean; orgName: string; hardToSee: boolean }) {
   const [state, action, pending] = useActionState(logoAction, undefined);
   const [picked, setPicked] = useState<string | null>(null);
   const ref = useRef<HTMLFormElement>(null);
@@ -25,6 +25,12 @@ export function LogoForm({ orgId, current, canEdit, enabled, orgName }: { orgId:
           </div>
         ))}
       </div>
+      <p className="text-sm text-muted">Your logo is shown exactly as uploaded. A transparent PNG sits straight on the page; nothing is added behind it.</p>
+      {hardToSee && !picked && (
+        <p role="note" className="border-l-2 border-warning pl-4 text-sm text-ink">
+          This logo is very light against your page colour, so it may be hard to see in the menu. A darker version of the logo (or a page colour with more contrast) will read better.
+        </p>
+      )}
       {!enabled ? (
         <p className="text-sm text-muted">Logo uploads aren&apos;t switched on here yet (file storage isn&apos;t set up for this environment).</p>
       ) : canEdit ? (

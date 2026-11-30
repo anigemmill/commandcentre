@@ -258,6 +258,9 @@ sign-off.
 - **Accessibility over the guideline in two places:** cream on orange (4.0:1) and orange on off-white
   (3.7:1) don't meet WCAG AA for normal text, so buttons, links and small labels use the nearest deeper
   orange. All other guideline colours are used exactly.
+- **Logos are shown exactly as uploaded** (owner, 30 Nov): no colour block is ever added behind them,
+  so a transparent PNG sits straight on the page. If a transparent logo is too close to the page
+  colour to see clearly, the Brand page says so and suggests a darker version; the logo isn't changed.
 - **The OI mark** is drawn in Outside In's approved colours only: orange in the default theme, brown (or
   off-white on dark pages) for any other business.
 

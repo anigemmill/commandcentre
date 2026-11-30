@@ -10,15 +10,16 @@ import sharp from "sharp";
   - decoded with a pixel limit (no decompression bombs) and dimensions checked;
   - always re-encoded to a fresh WebP at most 512 px: metadata, hidden payloads and anything that
     isn't pixels are dropped, and only the re-encoded file is ever stored or served.
-  Also measures the logo's average visible colour, so the app can tell whether it stands out on the
-  brand colour or needs a light tile behind it.
+  Also measures the logo's average visible colour and whether it has transparent areas, so the brand
+  page can warn when a transparent logo may be hard to see on the page colour. Logos are always shown
+  as uploaded: no colour block is ever added behind them.
 */
 export const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 export const LOGO_MIN_PX = 32;
 export const LOGO_MAX_PX = 6000;
 export const LOGO_OUTPUT_PX = 512;
 
-export type ProcessedLogo = { bytes: Buffer; width: number; height: number; sha256: string; meanHex: string };
+export type ProcessedLogo = { bytes: Buffer; width: number; height: number; sha256: string; meanHex: string; transparent: boolean };
 export type LogoResult = { ok: true; logo: ProcessedLogo } | { ok: false; error: string };
 
 export function sniff(b: Buffer): "png" | "jpeg" | "webp" | "svg" | null {
@@ -48,14 +49,16 @@ export async function processLogo(input: Buffer): Promise<LogoResult> {
     const bytes = await resized.clone().webp({ quality: 90, alphaQuality: 100, effort: 4 }).toBuffer();
     const out = await sharp(bytes).metadata();
     const { data } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    let r = 0, g = 0, b = 0, n = 0;
+    let r = 0, g = 0, b = 0, n = 0, clear = 0;
     for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 250) clear++;
       if (data[i + 3] < 128) continue; // only visible pixels
       r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
     }
     if (n === 0) return { ok: false, error: "That logo is completely transparent." };
     const meanHex = "#" + [r, g, b].map((v) => Math.round(v / n).toString(16).padStart(2, "0")).join("");
-    return { ok: true, logo: { bytes, width: out.width ?? 0, height: out.height ?? 0, sha256: createHash("sha256").update(bytes).digest("hex"), meanHex } };
+    const transparent = clear / (data.length / 4) > 0.01; // more than 1% see-through
+    return { ok: true, logo: { bytes, width: out.width ?? 0, height: out.height ?? 0, sha256: createHash("sha256").update(bytes).digest("hex"), meanHex, transparent } };
   } catch {
     return { ok: false, error: "That image couldn't be read. Try exporting it again as PNG." };
   }
