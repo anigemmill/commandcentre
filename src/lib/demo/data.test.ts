@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, AREAS, brands, demoData, team, todayNz } from "./data";
+import { addDays, AREAS, brands, demoData, MAX_ADDED_TASKS, parseAddedTasks, team, todayNz } from "./data";
 
 describe("demo data: one brand (Te Puia)", () => {
   const d = demoData("2026-12-14", "te-puia");
@@ -91,5 +91,31 @@ describe("demo data: team and areas", () => {
 
   it("gives every task one of the known areas", () => {
     expect(demoData("2026-12-14").tasks.every((t) => (AREAS as readonly string[]).includes(t.area))).toBe(true);
+  });
+});
+
+describe("demo data: tasks added in this browser", () => {
+  const good = { title: "  Post the summer hours  ", brand: "waimangu", area: "Social", owner: "comms", priority: "high", due: "2026-12-20", objective: "waimangu-summer" };
+
+  it("keeps a valid task, trimmed, and counts it in the brand's figures", () => {
+    const added = parseAddedTasks(JSON.stringify([good]));
+    expect(added).toEqual([{ ...good, title: "Post the summer hours" }]);
+    const before = demoData("2026-12-14", "waimangu");
+    const after = demoData("2026-12-14", "waimangu", added);
+    expect(after.counts.open).toBe(before.counts.open + 1);
+    const t = after.tasks.find((x) => x.added)!;
+    expect(t).toMatchObject({ owner_name: "Comms Co-ordinator (Test)", status: "todo", objective_title: "Grow Waimangu summer bookings by 10%" });
+    expect(demoData("2026-12-14", "te-puia", added).tasks.some((x) => x.added)).toBe(false);
+  });
+
+  it("drops anything malformed, and an objective from another brand", () => {
+    expect(parseAddedTasks("not json")).toEqual([]);
+    expect(parseAddedTasks(JSON.stringify({ title: "x" }))).toEqual([]);
+    expect(parseAddedTasks(JSON.stringify([{ ...good, brand: "elsewhere" }, { ...good, owner: "sophie" }, { ...good, title: "   " }]))).toEqual([]);
+    expect(parseAddedTasks(JSON.stringify([{ ...good, objective: "fill", due: "soon" }]))[0]).toMatchObject({ objective: null, due: null });
+  });
+
+  it("keeps at most the limit", () => {
+    expect(parseAddedTasks(JSON.stringify(Array(MAX_ADDED_TASKS + 5).fill(good)))).toHaveLength(MAX_ADDED_TASKS);
   });
 });

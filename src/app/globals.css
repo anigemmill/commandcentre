@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "../../packages/foundation/tokens.css";
 @import "../../tokens/command-centre.css";
-@import "../../tokens/te-puia-demo.css";
+@import "../../tokens/brand-dots.css";
 
 /*
   Semantic layer: Tailwind theme variables mapped onto the Command Centre theme (--cc-*), which
@@ -55,7 +55,6 @@
   --color-dot-ahua: var(--cc-dot-ahua);
   --color-dot-nzmaci: var(--cc-dot-nzmaci);
   --color-danger-soft: var(--cc-danger-soft);
-  --color-sage-soft: var(--cc-sage-soft);
 
   --font-display: var(--cc-font-display);
   --font-sans: var(--cc-font-body);

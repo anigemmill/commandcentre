@@ -38,19 +38,6 @@ export const DEFAULT_BRAND = {
   ink: "#3b1e19",
   soft: "#d7e6f2",
 } as const;
-/**
-  Te Puia Group's palette for the team demo (owner, 13 Dec 2026: forest green, ivory and sage, light by
-  default; matches the earlier prototype's look). Applied per organisation through themeCss, so the
-  platform default above is unchanged.
-*/
-export const TE_PUIA_DEMO_BRAND = {
-  brand: "#2b3b2c",
-  highlight: "#dfe7d6",
-  action: "#2b3b2c",
-  canvas: "#fcfbf8",
-  ink: "#1f2620",
-  soft: "#f3f1ec",
-} as const;
 /** The OI mark's approved colours (guidelines §02): Outside In's own, whatever the business's palette. */
 const MARK = { orange: "#e0421e", brown: "#3b1e19", offWhite: "#f4efe8" };
 const isDefault = (i: BrandInput) => BRAND_FIELDS.every((k) => (normaliseHex(i[k]) ?? null) === (DEFAULT_BRAND[k] ?? null));

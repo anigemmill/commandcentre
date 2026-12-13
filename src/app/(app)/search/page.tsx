@@ -1,7 +1,7 @@
 import { ObjectiveCards, TaskList } from "@/components/demo-lists";
 import { PageHeader } from "@/components/ui";
-import { currentBrand } from "@/lib/demo/brand";
-import { demoData, viewName } from "@/lib/demo/data";
+import { currentBrand, demoView } from "@/lib/demo/brand";
+import { viewName } from "@/lib/demo/data";
 
 export const metadata = { title: "Search · Te Puia Group" };
 
@@ -10,7 +10,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);
   const brand = await currentBrand();
   const all = brand === "all";
-  const d = demoData(undefined, brand);
+  const d = await demoView(brand);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hit = (...fields: (string | null)[]) => words.length > 0 && words.every((w) => fields.some((f) => f?.toLowerCase().includes(w)));
   const tasks = d.tasks.filter((t) => hit(t.title, t.area, t.owner_name, t.brand_name, t.objective_title));

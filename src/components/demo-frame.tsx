@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { setBrand } from "@/app/(app)/brand-actions";
+import { resetDemo, setBrand } from "@/app/(app)/brand-actions";
 import { BrandDot } from "@/components/brand-dot";
 import { ReportsProvider, useReports } from "@/components/findable-reports";
 import { cx } from "@/components/ui";
@@ -82,7 +82,6 @@ function NavBody({ attention }: { attention: number }) {
                         {attention}<span className="sr-only"> overdue</span>
                       </span>
                     )}
-                    {i.soon && <span className="text-xs text-muted">Soon</span>}
                   </Link>
                 </li>
               );
@@ -99,9 +98,8 @@ function DemoCard() {
   return (
     <div className="rounded-lg bg-brand p-4 text-on-brand">
       <p className="font-medium">Team demo</p>
-      <p className="mt-1 text-sm text-on-brand-muted">Sample data for Te Puia Group. Nothing you do here is saved.</p>
-      <form action={setBrand} onSubmit={() => clear()}>
-        <input type="hidden" name="brand" value="all" />
+      <p className="mt-1 text-sm text-on-brand-muted">Sample data for Te Puia Group. Tasks you add stay in this browser only.</p>
+      <form action={resetDemo} onSubmit={() => clear()}>
         <button type="submit" className="mt-3 min-h-9 rounded-md border border-brand-line px-3 text-sm text-on-brand hover:bg-on-brand/10">
           Reset demo data
         </button>
@@ -189,15 +187,26 @@ function SearchBox() {
 }
 
 function CreateMenu() {
+  const items = [
+    { href: "/tasks/new", label: "New task", note: "Kept in this browser for the demo" },
+    { href: "/discoverability?tab=reports", label: "Import a Findable report", note: "PDF, kept in this tab" },
+    { href: "/assistant", label: "Ask the assistant", note: "Plans, briefs and content ideas" },
+  ];
   return (
     <details className="relative">
       <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg bg-action px-4 text-sm font-medium text-on-action hover:bg-action-hover">
         <span aria-hidden="true">+</span> Create
       </summary>
-      <div role="note" className="absolute right-0 z-(--oi-z-toast) mt-2 w-72 rounded-lg border border-line bg-surface p-4 text-sm text-ink shadow-2">
-        <p className="font-medium">Creating records isn&apos;t in this demo</p>
-        <p className="mt-1 text-muted">The demo has no database, so new tasks, objectives and content can&apos;t be saved. The real app (Online) adds them.</p>
-      </div>
+      <ul className="absolute right-0 z-(--oi-z-toast) mt-2 w-72 rounded-lg border border-line bg-surface p-1.5 shadow-2">
+        {items.map((i) => (
+          <li key={i.href}>
+            <Link href={i.href} className="block rounded-md px-3 py-2 hover:bg-surface-muted">
+              <span className="block text-sm text-ink">{i.label}</span>
+              <span className="block text-xs text-muted">{i.note}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </details>
   );
 }

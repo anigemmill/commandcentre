@@ -24,7 +24,7 @@ export const team = [
   { id: "brandmgr", name: "Brand Manager (Test)", role: "Communications and Brand Manager" },
   { id: "gm", name: "General Manager (Test)", role: "General Manager" },
 ] as const;
-type PersonId = (typeof team)[number]["id"];
+export type PersonId = (typeof team)[number]["id"];
 const people = Object.fromEntries(team.map((p) => [p.id, p.name])) as Record<PersonId, string>;
 
 /*
@@ -66,7 +66,7 @@ export function addDays(date: string, days: number): string {
 }
 
 export type Objective = { id: string; brand_id: BrandId; brand_name: string; title: string; workspace_id: string; workspace_name: string; target_date: string; owner_name: string; status: ObjectiveStatus; tasks_done: number; tasks_total: number };
-export type Task = { id: string; brand_id: BrandId; brand_name: string; owner_id: PersonId; title: string; workspace_id: string; workspace_name: string; objective_id: string | null; objective_title: string | null; priority: TaskPriority; due_date: string | null; status: TaskStatus; owner_name: string; area: Area; description: null; completed_hours_ago?: number };
+export type Task = { added?: boolean; id: string; brand_id: BrandId; brand_name: string; owner_id: PersonId; title: string; workspace_id: string; workspace_name: string; objective_id: string | null; objective_title: string | null; priority: TaskPriority; due_date: string | null; status: TaskStatus; owner_name: string; area: Area; description: null; completed_hours_ago?: number };
 
 const ws = (id: string) => workspaces.find((w) => w.id === id)!.name;
 
@@ -111,10 +111,59 @@ const TASKS: Seed[] = [
   ["ahua", "summer-season", "Write the Āhua Gallery December newsletter", null, "normal", 6, "todo", "comms", "Email"],
 ];
 
-/** The demo's data for one brand, or for all brands together (the default). */
-export function demoData(today = todayNz(), brand: BrandView = "all") {
+/*
+  Tasks added with "Create" in the demo. Kept in a cookie in that browser only (no database), at most
+  MAX_ADDED_TASKS, and cleared by "Reset demo data". Parsed strictly: anything unexpected is dropped.
+*/
+export const MAX_ADDED_TASKS = 12;
+export const MAX_TITLE = 120;
+export type AddedTask = { title: string; brand: BrandId; area: Area; owner: PersonId; priority: TaskPriority; due: string | null; objective: string | null };
+const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+export const isPersonId = (v: unknown): v is PersonId => team.some((p) => p.id === v);
+export const isArea = (v: unknown): v is Area => (AREAS as readonly unknown[]).includes(v);
+export const isPriority = (v: unknown): v is TaskPriority => ["low", "normal", "high", "urgent"].includes(v as string);
+export function validAddedTask(v: unknown): AddedTask | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  const title = typeof o.title === "string" ? o.title.trim().slice(0, MAX_TITLE) : "";
+  if (!title || !isBrandId(o.brand) || !isArea(o.area) || !isPersonId(o.owner) || !isPriority(o.priority)) return null;
+  const objective = typeof o.objective === "string" && OBJECTIVES.some((x) => x.id === o.objective && x.brand === o.brand) ? o.objective : null;
+  return { title, brand: o.brand, area: o.area, owner: o.owner, priority: o.priority, due: isDate(o.due) ? o.due : null, objective };
+}
+export function parseAddedTasks(raw: string | undefined): AddedTask[] {
+  if (!raw) return [];
+  try {
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.map(validAddedTask).filter((t): t is AddedTask => t !== null).slice(0, MAX_ADDED_TASKS) : [];
+  } catch {
+    return [];
+  }
+}
+/** Objectives a new task can be linked to (id, brand, title). */
+export const objectiveOptions = OBJECTIVES.map((o) => ({ id: o.id, brand: o.brand, title: o.title }));
+
+/** The demo's data for one brand, or for all brands together (the default), plus any tasks added in this browser. */
+export function demoData(today = todayNz(), brand: BrandView = "all", added: AddedTask[] = []) {
   const inView = (b: BrandId) => brand === "all" || b === brand;
-  const tasks: Task[] = TASKS.map(([b, w, title, o, priority, due, status, owner, area, hours], i) => ({
+  const extra: Task[] = added.map((a, i) => ({
+    added: true,
+    id: `n${i + 1}`,
+    brand_id: a.brand,
+    brand_name: brandName(a.brand),
+    owner_id: a.owner,
+    title: a.title,
+    workspace_id: "brand-and-website",
+    workspace_name: ws("brand-and-website"),
+    objective_id: a.objective,
+    objective_title: a.objective ? OBJECTIVES.find((x) => x.id === a.objective)!.title : null,
+    priority: a.priority,
+    due_date: a.due,
+    status: "todo",
+    owner_name: people[a.owner],
+    area: a.area,
+    description: null,
+  }));
+  const seeded: Task[] = TASKS.map(([b, w, title, o, priority, due, status, owner, area, hours], i) => ({
     id: `t${i + 1}`,
     brand_id: b,
     brand_name: brandName(b),
@@ -131,7 +180,8 @@ export function demoData(today = todayNz(), brand: BrandView = "all") {
     area,
     description: null,
     completed_hours_ago: hours,
-  })).filter((t) => inView(t.brand_id));
+  }));
+  const tasks = [...seeded, ...extra].filter((t) => inView(t.brand_id));
   const objectives: Objective[] = OBJECTIVES.filter((o) => inView(o.brand)).map((o) => {
     const linked = tasks.filter((t) => t.objective_id === o.id);
     return {

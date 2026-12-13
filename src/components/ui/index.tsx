@@ -6,6 +6,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { OBJECTIVE_STATUS_LABEL, PRIORITY_LABEL, STATUS_LABEL, type ObjectiveStatus, type TaskPriority, type TaskStatus } from "@/server/task-options";
+import { EVIDENCE_HELP, EVIDENCE_LABEL, type Evidence } from "@/lib/demo/channels";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -89,6 +90,18 @@ export function StatCard({ label, value, note, href, alert }: { label: string; v
   );
   const cls = "block rounded-xl border border-line bg-surface p-4";
   return href ? <Link href={href} className={cx(cls, "hover:border-control")}>{body}</Link> : <div className={cls}>{body}</div>;
+}
+
+/** A quiet information line, e.g. "sample data" notes. */
+export function InfoNote({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cx("flex items-start gap-2 rounded-lg bg-surface-muted px-4 py-2.5 text-sm text-muted", className)}>
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="mt-0.5 shrink-0">
+        <circle cx="10" cy="10" r="7" /><path d="M10 9v4.5M10 6.5v.01" />
+      </svg>
+      <span>{children}</span>
+    </p>
+  );
 }
 
 /** Small outlined tag, e.g. a task's area. */
@@ -229,3 +242,69 @@ export function timeAgo(at: Date, now = new Date()) {
 export const tableClass = "w-full border-collapse text-left text-sm";
 export const thClass = "border-b border-line py-3 pr-4 label text-muted";
 export const tdClass = "border-b border-line py-3.5 pr-4 align-middle text-base";
+
+/** Page tabs as links (`?tab=`), so each tab has its own address and works without JavaScript. */
+export function Tabs({ base, current, tabs, label }: { base: string; current: string; tabs: { id: string; label: string; count?: number }[]; label: string }) {
+  return (
+    <nav aria-label={label} className="mb-6 overflow-x-auto border-b border-line">
+      <ul className="flex min-w-max gap-1">
+        {tabs.map((t) => {
+          const active = t.id === current;
+          return (
+            <li key={t.id}>
+              <Link
+                href={t.id === tabs[0].id ? base : `${base}?tab=${t.id}`}
+                aria-current={active ? "page" : undefined}
+                className={cx(
+                  "-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm",
+                  active ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink",
+                )}
+              >
+                {t.label}
+                {t.count !== undefined && <span className="rounded-full bg-surface-muted px-1.5 text-xs tabular-nums text-muted">{t.count}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+const EVIDENCE_STYLE: Record<Evidence, string> = {
+  measured: "border-success text-success",
+  platform_reported: "border-info text-info",
+  estimated: "border-warning text-warning border-dashed",
+  ai_interpretation: "border-accent-ink text-accent-ink",
+};
+
+/** Where a number or finding comes from. Always text, never colour alone (CLAUDE.md evidence rule). */
+export function EvidenceTag({ evidence }: { evidence: Evidence }) {
+  return <span className={cx("inline-flex items-center whitespace-nowrap rounded-md border px-1.5 text-xs", EVIDENCE_STYLE[evidence])}>{EVIDENCE_LABEL[evidence]}</span>;
+}
+
+/** The four evidence labels, explained. Shown at the top of pages with figures. */
+export function EvidenceLegend() {
+  return (
+    <section aria-label="What the labels mean" className="mb-6 rounded-xl border border-line bg-surface p-4">
+      <p className="text-sm text-ink">Every figure says where it comes from. All figures on this page are <strong className="font-medium">sample data</strong> for the demo.</p>
+      <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {(Object.keys(EVIDENCE_LABEL) as Evidence[]).map((e) => (
+          <div key={e}>
+            <dt><EvidenceTag evidence={e} /></dt>
+            <dd className="mt-1 text-sm text-muted">{EVIDENCE_HELP[e]}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** A wide table's scroll box: focusable and labelled, so keyboard users can scroll it too. */
+export function ScrollArea({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div role="region" aria-label={label} tabIndex={0} className={cx("relative overflow-x-auto", className)}>
+      {children}
+    </div>
+  );
+}

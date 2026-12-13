@@ -1,7 +1,7 @@
 import { ObjectiveCards } from "@/components/demo-lists";
 import { PageHeader, Panel, StatCard } from "@/components/ui";
-import { currentBrand } from "@/lib/demo/brand";
-import { demoData, viewName } from "@/lib/demo/data";
+import { currentBrand, demoView } from "@/lib/demo/brand";
+import { viewName } from "@/lib/demo/data";
 
 export const metadata = { title: "Strategy · Te Puia Group" };
 
@@ -9,7 +9,7 @@ export const metadata = { title: "Strategy · Te Puia Group" };
 export default async function StrategyPage() {
   const brand = await currentBrand();
   const all = brand === "all";
-  const d = demoData(undefined, brand);
+  const d = await demoView(brand);
   const linked = d.objectives.reduce((n, o) => n + o.tasks_total, 0);
   const done = d.objectives.reduce((n, o) => n + o.tasks_done, 0);
   return (

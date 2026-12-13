@@ -41,12 +41,12 @@ const { tmpdir } = await import("node:os");
 const pdfPath = `${mkdtempSync(`${tmpdir()}/cc-pdf-`)}/test-findable-report.pdf`;
 writeFileSync(pdfPath, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
 await page.getByRole("link", { name: "Import a report" }).click();
-await page.waitForURL("**/findable");
+await page.waitForURL("**/discoverability?tab=reports");
 await page.locator('input[type="file"]').setInputFiles(pdfPath);
 expect(/test-findable-report\.pdf imported/.test(await page.locator("main [role=status]").first().innerText({ timeout: 8000 }).catch(() => "")), "a Findable PDF can be imported");
 await page.locator('input[type="file"]').setInputFiles({ name: "not-a-report.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
 expect(/isn't a PDF/.test(await page.locator("main [role=alert]").first().innerText({ timeout: 8000 }).catch(() => "")), "a non-PDF file is refused");
-await page.getByRole("link", { name: "Open the assistant" }).click();
+await page.getByRole("link", { name: "Ask the assistant" }).first().click();
 await page.waitForURL("**/assistant");
 expect(/Findable reports attached: test-findable-report\.pdf/.test(await page.locator("main").innerText()), "the imported report stays attached when moving to the assistant");
 const cookies = await ctx.cookies();
@@ -85,11 +85,29 @@ expect(cookies.some((c) => c.name === "cc_preview" && c.httpOnly), "the preview 
   await pb.waitForURL(/owner=gm/, { timeout: 8000 }).catch(() => {});
   const gmText = await pb.locator("main").innerText();
   expect(/Confirm cruise-ship/.test(gmText) && !/Update January tour times/.test(gmText), "the Owner filter shows one person's tasks");
-  // Search and the "coming soon" pages.
+  // Search.
   await pb.goto(BASE + "/search?q=waimangu");
   expect(/Update Waimangu's summer opening hours/.test(await pb.locator("main").innerText()), "search finds matching tasks");
-  await pb.goto(BASE + "/agents");
-  expect(/Coming soon in this demo/.test(await pb.locator("main").innerText()), "pages not built yet say so plainly");
+  // Create → New task: the task is added (kept in this browser), then Reset demo data removes it.
+  await pb.goto(BASE + "/");
+  await pb.locator("summary", { hasText: "Create" }).first().click();
+  await pb.getByRole("link", { name: /New task/ }).first().click();
+  await pb.waitForURL("**/tasks/new");
+  await pb.locator('main input[name="title"]').fill("Check-preview test task");
+  await pb.locator('main select[name="brand"]').selectOption("ahua");
+  await pb.getByRole("button", { name: "Add task" }).click();
+  await pb.waitForURL(/\/tasks\?added=1/, { timeout: 8000 }).catch(() => {});
+  const addedText = await pb.locator("main").innerText();
+  expect(/Task added/.test(addedText) && /Check-preview test task/.test(addedText) && /Added by you/.test(addedText), "Create → New task adds a task to the list");
+  await pb.getByRole("button", { name: "Reset demo data" }).first().click();
+  await pb.waitForTimeout(1500);
+  await pb.goto(BASE + "/tasks");
+  expect(!/Check-preview test task/.test(await pb.locator("main").innerText()), "Reset demo data removes added tasks");
+  // Every page in the navigation is built: none says "coming soon".
+  for (const path of ["/plan", "/campaigns", "/discoverability", "/website", "/intelligence", "/performance", "/agents", "/agents/chief-of-staff"]) {
+    const r = await pb.goto(BASE + path);
+    expect(r?.status() === 200 && !/coming soon/i.test(await pb.locator("main").innerText()), `${path} is built (HTTP ${r?.status()})`);
+  }
   const missing = await pb.goto(BASE + "/no-such-page");
   expect(missing?.status() === 404, `an unknown page is a 404 (got ${missing?.status()})`);
   await cb.close();
@@ -99,7 +117,7 @@ for (const scheme of ["light", "dark"]) {
   const c2 = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } });
   await c2.addCookies(cookies);
   const p2 = await c2.newPage();
-  for (const path of ["/", "/?brand=one", "/assistant", "/findable", "/tasks", "/tasks?owner=growth", "/strategy", "/search?q=summer", "/plan", "/unlock"]) {
+  for (const path of ["/", "/?brand=one", "/assistant", "/tasks", "/tasks?owner=growth", "/tasks/new", "/strategy", "/search?q=summer", "/plan", "/campaigns", "/campaigns?tab=bank", "/discoverability", "/discoverability?tab=reports", "/website", "/intelligence", "/performance", "/performance?tab=channels", "/agents", "/agents/performance", "/unlock"]) {
     if (path === "/?brand=one") await c2.addCookies([{ name: "cc_brand", value: "waimangu", url: BASE }]); // one brand's view too
     const r = await p2.goto(BASE + path);
     await p2.addScriptTag({ content: axeSource });

@@ -31,6 +31,7 @@ export function TaskRow({ task: t, today, showBrand = true, compact }: { task: T
                 <span className="inline-flex items-center gap-1.5 text-xs text-ink"><BrandDot brand={t.brand_id} />{short(t)}</span>
               )}
               <Tag>{t.area}</Tag>
+              {t.added && <Tag className="border-info text-info">Added by you</Tag>}
               <PriorityTag priority={t.priority} />
               <DueText date={t.due_date} today={today} done={done} />
             </span>

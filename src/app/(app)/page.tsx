@@ -3,8 +3,8 @@ import { setBrand } from "./brand-actions";
 import { BrandDot } from "@/components/brand-dot";
 import { ObjectiveCards, PeopleCards, TaskList } from "@/components/demo-lists";
 import { ButtonLink, formatDate, PageHeader, Panel, relativeDay, StatCard } from "@/components/ui";
-import { currentBrand } from "@/lib/demo/brand";
-import { demoData, HOME_TIMEZONE, person, viewName } from "@/lib/demo/data";
+import { currentBrand, demoView } from "@/lib/demo/brand";
+import { HOME_TIMEZONE, person, viewName } from "@/lib/demo/data";
 
 export const metadata = { title: "Overview · Te Puia Group" };
 
@@ -22,7 +22,7 @@ const ago = (hours: number) => (hours < 1 ? "just now" : hours < 24 ? `${hours} 
 export default async function Overview() {
   const brand = await currentBrand();
   const all = brand === "all";
-  const d = demoData(undefined, brand);
+  const d = await demoView(brand);
   const { counts } = d;
   const summary =
     [

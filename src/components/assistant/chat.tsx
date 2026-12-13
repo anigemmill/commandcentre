@@ -154,11 +154,11 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
         {reports.length > 0 ? (
           <>
             Findable reports attached: <span className="text-ink">{reports.map((r) => `${r.name} (${formatBytes(r.bytes)})`).join(", ")}</span>.{" "}
-            <Link href="/findable" className="text-accent-ink underline decoration-line underline-offset-4">Manage</Link>
+            <Link href="/discoverability?tab=reports" className="text-accent-ink underline decoration-line underline-offset-4">Manage</Link>
           </>
         ) : (
           <>
-            No Findable reports attached. <Link href="/findable" className="text-accent-ink underline decoration-line underline-offset-4">Import a report</Link>
+            No Findable reports attached. <Link href="/discoverability?tab=reports" className="text-accent-ink underline decoration-line underline-offset-4">Import a report</Link>
           </>
         )}
       </p>

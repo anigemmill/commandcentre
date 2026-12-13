@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BrandInput, buildTheme, contrast, contrastProblems, DEFAULT_BRAND, ensureContrast, normaliseHex, TE_PUIA_DEMO_BRAND, themeCss } from "./theme";
+import { type BrandInput, buildTheme, contrast, contrastProblems, DEFAULT_BRAND, ensureContrast, normaliseHex, themeCss } from "./theme";
 
 /*
   Every business gets a readable screen, whatever its brand colours. These are deliberately awkward
@@ -83,11 +83,3 @@ describe("theme engine", () => {
   });
 });
 
-
-describe("Te Puia Group demo palette", () => {
-  it("passes every contrast rule in light and dark mode", () => {
-    const { light, dark } = buildTheme(TE_PUIA_DEMO_BRAND);
-    expect(contrastProblems(light)).toEqual([]);
-    expect(contrastProblems(dark)).toEqual([]);
-  });
-});

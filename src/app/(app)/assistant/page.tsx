@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { AssistantChat } from "@/components/assistant/chat";
 import { DueLabel, PageHeader, Panel } from "@/components/ui";
-import { currentBrand } from "@/lib/demo/brand";
-import { demoData, viewName } from "@/lib/demo/data";
+import { currentBrand, demoView } from "@/lib/demo/brand";
+import { viewName } from "@/lib/demo/data";
 import { env } from "@/server/env";
 
 export const metadata = { title: "Strategy assistant · Te Puia Group" };
@@ -17,7 +17,7 @@ const SUGGESTIONS = [
 export default async function AssistantPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const about = (await searchParams).about;
   const brand = await currentBrand();
-  const d = demoData(undefined, brand);
+  const d = await demoView(brand);
   const item = d.tasks.find((t) => t.id === about);
   const initialDraft = item ? `Let's talk about "${item.title}". What would make it work harder for our objectives?` : "";
   const upcoming = d.tasks.filter((t) => t.status !== "done" && t.due_date).sort((a, b) => a.due_date!.localeCompare(b.due_date!)).slice(0, 7);

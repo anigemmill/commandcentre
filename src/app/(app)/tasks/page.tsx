@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { PeopleCards, TaskList } from "@/components/demo-lists";
-import { buttonClass, PageHeader } from "@/components/ui";
-import { currentBrand } from "@/lib/demo/brand";
-import { addDays, AREAS, demoData, team, viewName, type Task } from "@/lib/demo/data";
+import { buttonClass, InfoNote, PageHeader } from "@/components/ui";
+import { currentBrand, demoView } from "@/lib/demo/brand";
+import { addDays, AREAS, team, viewName, type Task } from "@/lib/demo/data";
 import { PRIORITY_LABEL, STATUS_LABEL, TASK_PRIORITIES, TASK_STATUSES } from "@/server/task-options";
 
 export const metadata = { title: "Tasks · Te Puia Group" };
@@ -11,7 +12,7 @@ export const metadata = { title: "Tasks · Te Puia Group" };
   they're due. Filters are a plain GET form, so a filtered view can be linked and works without
   JavaScript. The Team page folded into this one (owner's screenshots, 13 Dec 2026).
 */
-type Params = { owner?: string; area?: string; priority?: string; status?: string; due?: string };
+type Params = { added?: string; owner?: string; area?: string; priority?: string; status?: string; due?: string };
 const STATUS_OPTIONS = [["open", "Open"], ...TASK_STATUSES.map((s) => [s, STATUS_LABEL[s]]), ["all", "All"]] as const;
 const DUE_LABEL = { today: "due today", overdue: "overdue", week: "due this week" } as const;
 const pick = <T extends string>(v: string | undefined, allowed: readonly T[]) => (allowed.includes(v as T) ? (v as T) : undefined);
@@ -19,7 +20,7 @@ const pick = <T extends string>(v: string | undefined, allowed: readonly T[]) =>
 export default async function Tasks({ searchParams }: { searchParams: Promise<Params> }) {
   const q = await searchParams;
   const brand = await currentBrand();
-  const d = demoData(undefined, brand);
+  const d = await demoView(brand);
   const { today } = d;
   const owner = pick(q.owner, team.map((p) => p.id));
   const area = pick(q.area, AREAS);
@@ -56,7 +57,9 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Pa
       <PageHeader
         title="Tasks"
         description={all ? "Work for every brand across the Group, sorted by due date." : `Work for ${viewName(brand)}, sorted by due date.`}
+        actions={<Link href="/tasks/new" className={buttonClass("primary", "md")}>New task</Link>}
       />
+      {q.added && <p role="status" className="mb-4 rounded-lg border border-success px-4 py-2.5 text-sm text-success">Task added. It&apos;s kept in this browser for the demo.</p>}
       <PeopleCards people={people} />
 
       <form action="/tasks" className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-line pb-4">
@@ -95,12 +98,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Pa
         </p>
       </form>
 
-      <p className="mt-4 flex items-start gap-2 rounded-lg bg-surface-muted px-4 py-2.5 text-sm text-muted">
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="mt-0.5 shrink-0">
-          <circle cx="10" cy="10" r="7" /><path d="M10 9v4.5M10 6.5v.01" />
-        </svg>
-        Sample tasks for the team demo: apart from Ani, the owners are test people, and nothing you change is saved.
-      </p>
+      <InfoNote className="mt-4">Sample tasks for the team demo: apart from Ani, the owners are test people. Tasks you add are kept in this browser only.</InfoNote>
 
       {groups.length === 0 && <p className="py-10 text-sm text-muted">No tasks match these filters.</p>}
       {groups.map((g) => {

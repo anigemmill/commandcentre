@@ -296,13 +296,13 @@ sign-off.
   screenshots. Its workbook content is not reused.
 - **Names:** apart from Ani, team members are test people named after their roles, for example
   "Growth Manager (Test)". Real colleague names are never committed.
-- **Unbuilt pages:** these show in the nav marked "Soon". Each opens a page that says what it will hold.
+- **Every page built:** the owner asked (later the same day) for every page to be built with sample
+  data, not left as "coming soon".
 - **Tasks and brands:** Team is folded into Tasks. Workspaces are replaced by brands plus an `area` on each
   task (Website, Social, Trade …). Objectives now sit under Strategy.
-- **Theme:** the Te Puia forest, ivory and sage colours go through the theme engine and pass the contrast
-  checks. Brand dot colours live in `tokens/te-puia-demo.css`.
-- **Still to come:** Agents (the seven agents), Discoverability (with Findable reports), Performance &
-  insights, Integrated plan, Campaigns & content, Website & digital and Intelligence, in that order.
+- **Colours stay Outside In's:** the owner asked to keep the Outside In branding. Only the layout follows
+  the prototype; its forest-green palette is not used. Small brand dots (`tokens/brand-dots.css`)
+  identify each brand next to its name.
 
 ## Open questions for the owner
 
