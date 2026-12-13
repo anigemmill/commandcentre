@@ -257,7 +257,7 @@ export function Tabs({ base, current, tabs, label }: { base: string; current: st
                 aria-current={active ? "page" : undefined}
                 className={cx(
                   "-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm",
-                  active ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink",
+                  active ? "border-accent-ink font-medium text-accent-ink" : "border-transparent text-muted hover:text-ink",
                 )}
               >
                 {t.label}

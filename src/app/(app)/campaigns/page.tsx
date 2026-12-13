@@ -86,7 +86,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
                       const posts = items.filter((k) => k.date === day);
                       return (
                         <td key={day} className={cx("h-28 border-b border-r border-line p-1.5 align-top last:border-r-0", other && "bg-surface-muted")}>
-                          <span className={cx("inline-grid size-6 place-items-center rounded-full text-xs tabular-nums", day === d.today ? "bg-brand text-on-brand" : other ? "text-muted" : "text-ink")}>
+                          <span className={cx("inline-grid size-6 place-items-center rounded-full text-xs tabular-nums", day === d.today ? "bg-action text-on-action" : other ? "text-muted" : "text-ink")}>
                             {Number(day.slice(8))}
                           </span>
                           {day === d.today && <span className="sr-only"> (today)</span>}
@@ -149,7 +149,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
                       {all && <BrandLabel brand={c.brand} />}
-                      {objective && <span>Objective: <Link className="text-ink underline decoration-line underline-offset-4" href={`/plan?objective=${objective.id}`}>{objective.title}</Link></span>}
+                      {objective && <span>Objective: <Link className="text-accent-ink underline decoration-line underline-offset-4 hover:decoration-current" href={`/plan?objective=${objective.id}`}>{objective.title}</Link></span>}
                       <span>{pieces.length} content {pieces.length === 1 ? "piece" : "pieces"}</span>
                     </div>
                   </li>

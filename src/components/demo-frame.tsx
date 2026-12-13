@@ -73,7 +73,7 @@ function NavBody({ attention }: { attention: number }) {
                     aria-current={active ? "page" : undefined}
                     className={cx(
                       "flex min-h-10 items-center gap-3 rounded-lg px-3 text-base transition-colors duration-(--oi-duration-fast)",
-                      active ? "bg-surface font-medium text-ink shadow-[0_1px_3px_var(--color-line)]" : "text-ink hover:bg-surface",
+                      active ? "bg-surface font-medium text-accent-ink shadow-[inset_3px_0_0_var(--color-accent-ink),0_1px_3px_var(--color-line)]" : "text-ink hover:bg-surface",
                     )}
                   >
                     <Icon name={i.icon} />

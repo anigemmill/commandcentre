@@ -41,7 +41,7 @@ export default async function Overview() {
         eyebrow={formatDate(d.today, { weekday: "long", day: "numeric", month: "long" })}
         title={`${greeting(new Date())}, ${person.name}`}
         description={`${scope}: ${summary}`}
-        actions={<ButtonLink variant="primary" size="sm" href="/assistant">Ask the assistant</ButtonLink>}
+        actions={<ButtonLink variant="secondary" size="sm" href="/assistant">Ask the assistant</ButtonLink>}
       />
 
       <ul aria-label="At a glance" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
