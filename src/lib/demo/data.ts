@@ -11,8 +11,8 @@ import type { ObjectiveStatus, TaskPriority, TaskStatus } from "@/server/task-op
 export const HOME_TIMEZONE = "Pacific/Auckland";
 
 export const org = { id: "te-puia", name: "Te Puia", role: "Owner", about: "Te Puia, Rotorua: geothermal valley and home of the New Zealand Māori Arts and Crafts Institute" };
-export const person = { name: "Aroha Test", email: "aroha@example.test" };
-const people = { aroha: "Aroha Test", ben: "Ben Test" };
+export const person = { name: "Ani", email: "ani@example.test" };
+const people = { ani: "Ani", ben: "Ben Test" };
 
 export type Workspace = { id: string; name: string };
 export const workspaces: Workspace[] = [
@@ -50,7 +50,7 @@ const TASKS: Seed[] = [
   ["summer-season", "Check new tour copy with the cultural advisor", "reviews", "high", 6, "blocked", "ben"],
   ["summer-season", "Brief the summer video with Reel Deal", "fill", "normal", 9],
   ["summer-season", "Refresh printed visitor guides", null, "low", 15],
-  ["summer-season", "Draft summer tour descriptions", "fill", "normal", null, "done", "aroha", 23],
+  ["summer-season", "Draft summer tour descriptions", "fill", "normal", null, "done", "ani", 23],
   ["summer-season", "Answer common visitor questions on the website", "reviews", "normal", null, "done", "ben", 13],
   ["brand-and-website", "Choose the booking platform", "site", "high", 3, "in_review"],
   ["brand-and-website", "Write the plan-your-visit page", "site", "normal", 12],
@@ -58,7 +58,7 @@ const TASKS: Seed[] = [
 ];
 
 export function demoData(today = todayNz()) {
-  const tasks: Task[] = TASKS.map(([w, title, o, priority, due, status = "todo", owner = "aroha", hours], i) => ({
+  const tasks: Task[] = TASKS.map(([w, title, o, priority, due, status = "todo", owner = "ani", hours], i) => ({
     id: `t${i + 1}`,
     title,
     workspace_id: w,
@@ -80,7 +80,7 @@ export function demoData(today = todayNz()) {
       workspace_id: o.workspace_id,
       workspace_name: ws(o.workspace_id),
       target_date: addDays(today, o.target),
-      owner_name: people.aroha,
+      owner_name: people.ani,
       status: "active",
       tasks_done: linked.filter((t) => t.status === "done").length,
       tasks_total: linked.length,
