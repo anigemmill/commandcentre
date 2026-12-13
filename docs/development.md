@@ -73,6 +73,11 @@ hosting environment, never in the repository:
 | `PREVIEW_PASSCODE` | Shared team passcode, at least 8 characters. Without it production stays locked |
 | `ANTHROPIC_API_KEY` | Claude for the Strategy Assistant (server only). Without it the assistant says it isn't connected |
 
+Hosting: Vercel project `commandcentre` in the ANI team, deploying the GitHub default branch to
+production on every push, functions in Sydney (`syd1`), Node 22. Vercel's team login protects preview
+deployments only; the production address is protected by the passcode. Both settings above are added
+in Vercel → Project → Settings → Environment Variables (Production), marked Sensitive, then redeployed.
+
 Locally, without `PREVIEW_PASSCODE`, the preview is open. `npm run test:preview` checks a running
 production build (`npm run build`, then `PREVIEW_PASSCODE=… npm start`): the passcode gate, the API
 refusing requests without it, accessibility in light and dark mode at phone width, and the assistant's
