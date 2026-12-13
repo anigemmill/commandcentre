@@ -244,6 +244,22 @@ sign-off.
   Online reads Findable's output and doesn't redo its analysis; the PDF bridges until the Findable API
   (spec 07 §4) exists.
 
+## 2026-12-13: one organisation, several brands (owner request)
+
+- Te Puia's team runs **Te Puia, New Zealand Māori Arts & Crafts Institute, Waimangu and Āhua Gallery**.
+  The demo models them as **brands inside one organisation** (blueprint: multi-brand organisations, a
+  brand selector). Every task and objective belongs to one brand. Workspaces and the team are shared.
+- A **brand switcher** in the navigation shows one brand or "All brands" (the default). The choice is a
+  view preference in a cookie, not a permission. Every page follows it. "All brands" labels each item
+  with its brand, and Today compares the brands side by side.
+- **Today shows the team's workload** (open, due this week, overdue per person), linking to the Team page.
+  The greeting stays personal ("Good evening, Ani."). The org or brand being viewed is named above it and in
+  the summary line.
+- The assistant always knows every brand and is told which one is being viewed.
+- **For Online proper:** Brand is its own table (`org_id`, RLS). Work items get a brand reference.
+  Brand-level permissions (blueprint "workspace and brand permissions") come later. The switcher
+  then filters what the person is allowed to see.
+
 ## Open questions for the owner
 
 1. ~~`accounts-dev` correction~~: done 19 Nov (recreated).

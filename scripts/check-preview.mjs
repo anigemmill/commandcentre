@@ -54,16 +54,42 @@ const res = await page.request.post(`${BASE}/api/assistant`, { data: { messages:
 expect(res.status() === 503, `with the passcode but no key, the API answers 503 not_connected (got ${res.status()})`);
 expect(cookies.some((c) => c.name === "cc_preview" && c.httpOnly), "the preview cookie is httpOnly");
 
+// Brands: switch to one brand, then back to all of them.
+{
+  const cb = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await cb.addCookies(cookies);
+  const pb = await cb.newPage();
+  await pb.goto(BASE + "/tasks");
+  const side = pb.locator("aside");
+  expect((await side.getByLabel("Brand").inputValue()) === "all", "the demo shows all brands by default");
+  await side.getByLabel("Brand").selectOption("waimangu");
+  await pb.getByText(/Waimangu · all workspaces/i).waitFor({ timeout: 8000 }).catch(() => {});
+  const tasksText = await pb.locator("main").innerText();
+  expect(/Waimangu · all workspaces/i.test(tasksText) && /Update Waimangu's summer opening hours/.test(tasksText) && !/Confirm cruise-ship/.test(tasksText), "choosing Waimangu shows only Waimangu's tasks");
+  await pb.goto(BASE + "/team");
+  expect(!/Āhua Gallery/.test(await pb.locator("main").innerText()), "the brand choice carries to other pages");
+  await pb.goto(BASE + "/");
+  await pb.getByRole("button", { name: "Show all brands" }).click();
+  await pb.getByRole("button", { name: "View Āhua Gallery only" }).waitFor({ timeout: 8000 }).catch(() => {});
+  expect(/Te Puia · all brands/i.test(await pb.locator("main").innerText()), "Show all brands returns to the combined view");
+  await pb.getByRole("button", { name: "View Āhua Gallery only" }).click();
+  await pb.getByText("Show all brands").waitFor({ timeout: 8000 }).catch(() => {});
+  expect((await side.getByLabel("Brand").inputValue()) === "ahua" && !/Confirm cruise-ship/.test(await pb.locator("main").innerText()), "a brand's View button switches to that brand");
+  await cb.close();
+}
+
 for (const scheme of ["light", "dark"]) {
   const c2 = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } });
   await c2.addCookies(cookies);
   const p2 = await c2.newPage();
-  for (const path of ["/", "/assistant", "/findable", "/team", "/tasks", "/objectives", "/w/summer-season", "/unlock"]) {
+  for (const path of ["/", "/?brand=one", "/assistant", "/findable", "/team", "/tasks", "/objectives", "/w/summer-season", "/unlock"]) {
+    if (path === "/?brand=one") await c2.addCookies([{ name: "cc_brand", value: "waimangu", url: BASE }]); // one brand's view too
     const r = await p2.goto(BASE + path);
     await p2.addScriptTag({ content: axeSource });
     const result = await p2.evaluate(async () => await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }));
     const overflow = await p2.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(r?.status() === 200 && result.violations.length === 0 && !overflow, `${scheme} ${path}: HTTP ${r?.status()}, ${result.violations.length} axe violation(s)${result.violations.map((v) => ` [${v.id}]`).join("")}${overflow ? ", horizontal scroll" : ""}`);
+    if (path === "/?brand=one") await c2.clearCookies({ name: "cc_brand" });
   }
   await c2.close();
 }

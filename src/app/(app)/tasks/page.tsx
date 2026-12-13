@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { TaskTable } from "@/components/demo-lists";
 import { cx, PageHeader } from "@/components/ui";
-import { demoData, type Task } from "@/lib/demo/data";
+import { currentBrand } from "@/lib/demo/brand";
+import { demoData, viewName, type Task } from "@/lib/demo/data";
 
 export const metadata = { title: "Tasks · Online" };
 
@@ -18,7 +19,8 @@ type View = keyof typeof VIEWS;
 export default async function Tasks({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const raw = (await searchParams).view;
   const view: View = raw && raw in VIEWS ? (raw as View) : "open";
-  const { tasks: all, today } = demoData();
+  const brand = await currentBrand();
+  const { tasks: all, today } = demoData(undefined, brand);
   const pick: Record<View, (t: Task) => boolean> = {
     open: (t) => t.status !== "done",
     today: (t) => t.status !== "done" && t.due_date === today,
@@ -29,7 +31,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
   };
   return (
     <>
-      <PageHeader eyebrow="Across all workspaces" title="Tasks" />
+      <PageHeader eyebrow={`${viewName(brand)} · all workspaces`} title="Tasks" />
       <nav aria-label="Task views" className="mb-6 flex flex-wrap gap-1">
         {(Object.keys(VIEWS) as View[]).map((v) => (
           <Link
@@ -42,7 +44,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
           </Link>
         ))}
       </nav>
-      <TaskTable tasks={all.filter(pick[view])} today={today} showWorkspace empty={VIEWS[view].empty} />
+      <TaskTable tasks={all.filter(pick[view])} today={today} showWorkspace showBrand={brand === "all"} empty={VIEWS[view].empty} />
     </>
   );
 }

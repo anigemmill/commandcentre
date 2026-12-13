@@ -6,7 +6,7 @@ import type { Objective, Task } from "@/lib/demo/data";
   Online's task table and objective list (claude/cc-mvp src/components/task-table.tsx), read-only for
   the team demo: there is no database behind it, so status is shown, not edited.
 */
-export function TaskTable({ tasks, today, showWorkspace, empty }: { tasks: Task[]; today: string; showWorkspace?: boolean; empty: string }) {
+export function TaskTable({ tasks, today, showWorkspace, showBrand, empty }: { tasks: Task[]; today: string; showWorkspace?: boolean; showBrand?: boolean; empty: string }) {
   if (tasks.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <table className={tableClass}>
@@ -27,7 +27,7 @@ export function TaskTable({ tasks, today, showWorkspace, empty }: { tasks: Task[
                 <span className="pt-1"><TaskStatusIndicator status={t.status} hideLabel /></span>
                 <div className="min-w-0">
                   <p className={t.status === "done" ? "text-muted line-through" : "font-medium text-ink"}>{t.title}</p>
-                  <p className="mt-0.5 text-sm text-muted">{[t.owner_name, t.objective_title && `→ ${t.objective_title}`].filter(Boolean).join(" · ")}</p>
+                  <p className="mt-0.5 text-sm text-muted">{[showBrand && t.brand_name, t.owner_name, t.objective_title && `→ ${t.objective_title}`].filter(Boolean).join(" · ")}</p>
                 </div>
               </div>
             </td>
@@ -46,7 +46,7 @@ export function TaskTable({ tasks, today, showWorkspace, empty }: { tasks: Task[
   );
 }
 
-export function ObjectiveList({ objectives, showWorkspace, empty }: { objectives: Objective[]; showWorkspace?: boolean; empty: string }) {
+export function ObjectiveList({ objectives, showWorkspace, showBrand, empty }: { objectives: Objective[]; showWorkspace?: boolean; showBrand?: boolean; empty: string }) {
   if (objectives.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <ul className="divide-y divide-line">
@@ -56,7 +56,7 @@ export function ObjectiveList({ objectives, showWorkspace, empty }: { objectives
             <ObjectiveStatusLabel status={o.status} />
             <p className="mt-1 font-display text-lg leading-snug">{o.title}</p>
             <p className="mt-1 text-sm text-muted">
-              {[showWorkspace && o.workspace_name, `Target ${formatDate(o.target_date, { day: "numeric", month: "short", year: "numeric" })}`, o.owner_name].filter(Boolean).join(" · ")}
+              {[showBrand && o.brand_name, showWorkspace && o.workspace_name, `Target ${formatDate(o.target_date, { day: "numeric", month: "short", year: "numeric" })}`, o.owner_name].filter(Boolean).join(" · ")}
             </p>
           </div>
           <Progress done={o.tasks_done} total={o.tasks_total} label={`Progress on ${o.title}`} />

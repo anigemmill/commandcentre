@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { DueLabel, PageHeader, PriorityLabel, TaskStatusIndicator, cx } from "@/components/ui";
-import { demoData } from "@/lib/demo/data";
+import { currentBrand } from "@/lib/demo/brand";
+import { demoData, viewName } from "@/lib/demo/data";
 
 export const metadata = { title: "Team · Online" };
 
 /* Who is working on what across sales and marketing: each person's open work, soonest first. */
-export default function TeamPage() {
-  const d = demoData();
+export default async function TeamPage() {
+  const brand = await currentBrand();
+  const d = demoData(undefined, brand);
   const figures = (p: (typeof d.people)[number]) => [
     { label: "Open", value: p.open.length },
     { label: "Due this week", value: p.due_week },
@@ -16,9 +18,9 @@ export default function TeamPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Sales and marketing"
+        eyebrow={`Sales and marketing · ${viewName(brand)}`}
         title={<>Who&apos;s on <em className="moment">what.</em></>}
-        description="Everyone's open tasks across workspaces, with what's due this week and anything overdue or blocked."
+        description={brand === "all" ? "Everyone's open tasks across every brand, with what's due this week and anything overdue or blocked." : `Everyone's open tasks for ${viewName(brand)}, with what's due this week and anything overdue or blocked.`}
       />
 
       <div className="overflow-x-auto">
@@ -70,6 +72,7 @@ export default function TeamPage() {
                     <div className="min-w-0 flex-1">
                       <Link href={`/w/${t.workspace_id}`} className="text-ink hover:underline">{t.title}</Link>
                       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                        {brand === "all" && <span>{t.brand_name}</span>}
                         <span>{t.workspace_name}</span>
                         <PriorityLabel priority={t.priority} />
                         {t.status === "blocked" && <span className="text-danger">Blocked</span>}

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { addDays, demoData, todayNz } from "./data";
+import { addDays, brands, demoData, todayNz } from "./data";
 
-describe("demo data", () => {
-  const d = demoData("2026-12-14");
+describe("demo data: one brand (Te Puia)", () => {
+  const d = demoData("2026-12-14", "te-puia");
 
-  it("has the team's 17 tasks, 3 objectives and 2 workspaces", () => {
+  it("has Te Puia's 17 tasks, 3 objectives and 2 workspaces", () => {
     expect(d.tasks).toHaveLength(17);
     expect(d.objectives).toHaveLength(3);
     expect(d.spaces.map((s) => s.name)).toEqual(["Brand and website", "Summer season"]);
@@ -36,5 +36,42 @@ describe("demo data", () => {
     expect(d.focus.map((t) => t.title)).toEqual(
       expect.arrayContaining(["Update January tour times on the website", "Confirm photographer for the summer content shoot", "Check new tour copy with the cultural advisor"]),
     );
+  });
+});
+
+describe("demo data: brands", () => {
+  const all = demoData("2026-12-14");
+  const each = brands.map((b) => demoData("2026-12-14", b.id));
+
+  it("has the four brands the team runs", () => {
+    expect(brands.map((b) => b.name)).toEqual(["Te Puia", "New Zealand Māori Arts & Crafts Institute", "Waimangu", "Āhua Gallery"]);
+  });
+
+  it("shows all brands by default, and each brand adds up to the whole", () => {
+    expect(all.brand).toBe("all");
+    expect(each.reduce((n, d) => n + d.tasks.length, 0)).toBe(all.tasks.length);
+    expect(each.reduce((n, d) => n + d.objectives.length, 0)).toBe(all.objectives.length);
+    for (const k of ["due_today", "overdue", "blocked", "open", "done_week"] as const) {
+      expect(each.reduce((n, d) => n + d.counts[k], 0)).toBe(all.counts[k]);
+    }
+  });
+
+  it("keeps one brand's work out of another's view", () => {
+    for (const [i, d] of each.entries()) {
+      expect(d.tasks.length).toBeGreaterThan(0);
+      expect(new Set(d.tasks.map((t) => t.brand_id))).toEqual(new Set([brands[i].id]));
+      expect(d.objectives.every((o) => o.brand_id === brands[i].id)).toBe(true);
+      expect(d.people.flatMap((p) => p.open).every((t) => t.brand_id === brands[i].id)).toBe(true);
+    }
+  });
+
+  it("links tasks only to objectives of the same brand", () => {
+    for (const t of all.tasks.filter((t) => t.objective_id)) {
+      expect(all.objectives.find((o) => o.id === t.objective_id)!.brand_id).toBe(t.brand_id);
+    }
+  });
+
+  it("summarises open work per brand", () => {
+    expect(all.brands.map((b) => b.open_tasks)).toEqual(each.map((d) => d.counts.open));
   });
 });

@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { cookies, headers } from "next/headers";
 import { systemPrompt } from "@/lib/assistant/prompt";
+import { BRAND_COOKIE, parseBrand } from "@/lib/demo/brand";
 import { AssistantRequest, createRateLimiter, type AssistantMessage, type AttachedReport } from "@/lib/assistant/request";
 import { gateMode, hasValidPreviewCookie, PREVIEW_COOKIE } from "@/lib/preview/gate";
 import { env } from "@/server/env";
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
     fallbacks: "default",
     output_config: { effort: "low" }, // conversational replies: quick and concise
     cache_control: { type: "ephemeral" }, // the system prompt is identical for every request
-    system: systemPrompt(),
+    system: systemPrompt(undefined, parseBrand((await cookies()).get(BRAND_COOKIE)?.value)),
     messages: withReports(parsed.data.messages, parsed.data.reports),
   });
 

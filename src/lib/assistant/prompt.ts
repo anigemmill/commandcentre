@@ -1,4 +1,4 @@
-import { demoData, org, person, team, todayNz } from "@/lib/demo/data";
+import { brands, demoData, org, person, team, todayNz, viewName, type BrandView } from "@/lib/demo/data";
 import { PRIORITY_LABEL, STATUS_LABEL } from "@/server/task-options";
 
 /*
@@ -6,13 +6,13 @@ import { PRIORITY_LABEL, STATUS_LABEL } from "@/server/task-options";
   demo's TEST DATA (src/lib/demo/data.ts); the assistant says so if asked. Dates are given as real
   dates for today in New Zealand, so the prompt changes once a day and is cached within the day.
 */
-export function systemPrompt(today = todayNz()): string {
-  const d = demoData(today);
+export function systemPrompt(today = todayNz(), view: BrandView = "all"): string {
+  const d = demoData(today, "all");
   const lines = [
     "You are the assistant inside Online, the business growth and marketing platform made by The Outside In.",
-    "You help a small tourism business plan and discuss its marketing: upcoming content, campaigns, priorities and what its tasks and objectives suggest.",
+    "You help a tourism business and its brands plan and discuss its marketing: upcoming content, campaigns, priorities and what its tasks and objectives suggest.",
     "",
-    `This is a team demo for "${org.name}". Apart from its name and public description, everything below is test data. If someone asks, say so plainly.`,
+    `This is a team demo for "${org.name}". Apart from its name, public description and brand names, everything below is test data. If someone asks, say so plainly.`,
     "",
     "How to work:",
     "- Write in plain New Zealand English, as a smart friend who happens to be an expert: direct, practical, warm. Be concise: short paragraphs and short bullet lists. No headings unless the answer is long.",
@@ -29,15 +29,19 @@ export function systemPrompt(today = todayNz()): string {
     `Today is ${today} (New Zealand).`,
     "",
     `Business: ${org.about}. Its name and that description are real; the workspaces, people, objectives and tasks below are test data. Workspaces: ${d.spaces.map((w) => w.name).join("; ")}. Sales and marketing team: ${team.map((p) => `${p.name} (${p.role})`).join("; ")}. ${person.name} is the person using Online.`,
+    `Brands: the same team runs ${brands.map((b) => b.name).join("; ")}. Only the brand names are real. Every task and objective belongs to one brand; keep each brand's voice and audience separate, and point out where brands could work together.`,
+    view === "all"
+      ? `${person.name} is viewing all brands together.`
+      : `${person.name} is viewing ${viewName(view)}: focus on that brand unless asked about the others.`,
     "Te Puia is a Māori cultural institution: never invent facts about its people, history, taonga or practices; suggest checking such content with its cultural advisor.",
     "",
     "Objectives:",
-    ...d.objectives.map((o) => `- ${o.title} (${o.workspace_name}; target ${o.target_date}; ${o.tasks_done} of ${o.tasks_total} linked tasks done)`),
+    ...d.objectives.map((o) => `- ${o.title} (${o.brand_name}; ${o.workspace_name}; target ${o.target_date}; ${o.tasks_done} of ${o.tasks_total} linked tasks done)`),
     "",
     "Tasks:",
     ...d.tasks.map(
       (t) =>
-        `- ${t.title} | ${t.workspace_name} | ${STATUS_LABEL[t.status]} | priority ${PRIORITY_LABEL[t.priority]} | ${t.due_date ? `due ${t.due_date}` : "no due date"} | ${t.owner_name}${t.objective_title ? ` | for: ${t.objective_title}` : ""}`,
+        `- ${t.title} | ${t.brand_name} | ${t.workspace_name} | ${STATUS_LABEL[t.status]} | priority ${PRIORITY_LABEL[t.priority]} | ${t.due_date ? `due ${t.due_date}` : "no due date"} | ${t.owner_name}${t.objective_title ? ` | for: ${t.objective_title}` : ""}`,
     ),
   ];
   return lines.join("\n");

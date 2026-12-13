@@ -1,5 +1,6 @@
 import { DemoFrame } from "@/components/demo-frame";
+import { currentBrand } from "@/lib/demo/brand";
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
-  return <DemoFrame>{children}</DemoFrame>;
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  return <DemoFrame brand={await currentBrand()}>{children}</DemoFrame>;
 }

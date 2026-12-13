@@ -65,12 +65,21 @@ describe("system prompt", () => {
     expect(p).toMatch(/Never claim something has been done/);
     expect(p).toMatch(/cultural advisor/);
     expect(p).toMatch(/Reel Deal and search visibility in Findable/);
-    expect(p).toMatch(/Confirm photographer for the summer content shoot \| Summer season \| To do \| priority Urgent \| due 2026-12-14/);
-    expect(p).toMatch(/Grow summer guided-tour bookings by 15% \(Summer season; target 2027-01-28; 1 of 9 linked tasks done\)/);
+    expect(p).toMatch(/Confirm photographer for the summer content shoot \| Te Puia \| Summer season \| To do \| priority Urgent \| due 2026-12-14/);
+    expect(p).toMatch(/Grow summer guided-tour bookings by 15% \(Te Puia; Summer season; target 2027-01-28; 1 of 9 linked tasks done\)/);
   });
 
   it("is the same for the same day (so it can be cached)", () => {
     expect(systemPrompt("2026-12-14")).toBe(systemPrompt("2026-12-14"));
+  });
+
+  it("knows every brand, and which one the person is viewing", () => {
+    const all = systemPrompt("2026-12-14");
+    expect(all).toMatch(/Te Puia; New Zealand Māori Arts & Crafts Institute; Waimangu; Āhua Gallery/);
+    expect(all).toMatch(/viewing all brands/);
+    const one = systemPrompt("2026-12-14", "waimangu");
+    expect(one).toMatch(/viewing Waimangu: focus on that brand/);
+    expect(one).toMatch(/Add an enquiry form to the Āhua Gallery pages \| Āhua Gallery/); // still knows the rest
   });
 });
 

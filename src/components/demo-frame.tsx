@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandSwitcher } from "@/components/brand-switcher";
 import { ReportsProvider } from "@/components/findable-reports";
 import { OiMark } from "@/components/oi-mark";
 import { cx } from "@/components/ui";
-import { org, person, workspaces } from "@/lib/demo/data";
+import { org, person, workspaces, type BrandView } from "@/lib/demo/data";
 
 /*
   Online's navigation (claude/cc-mvp src/components/sidebar.tsx), adapted for the team demo: the same
@@ -46,7 +47,7 @@ function NavLink({ href, active, children, nested }: { href: string; active: boo
   );
 }
 
-function NavBody() {
+function NavBody({ brand, idPrefix }: { brand: BrandView; idPrefix: string }) {
   const path = usePathname();
   const items = [
     { href: "/", label: "Today", icon: "today" as const, active: path === "/" },
@@ -60,6 +61,7 @@ function NavBody() {
       <div className="px-3 pb-6">
         <p className="label text-muted">[ {org.role} ]</p>
         <p className="mt-1 font-display text-lg font-medium leading-tight tracking-[-0.02em] text-ink">{org.name}</p>
+        <BrandSwitcher current={brand} idPrefix={idPrefix} />
       </div>
       <nav aria-label="Main" className="flex flex-col gap-0.5">
         {items.map((i) => (
@@ -112,7 +114,7 @@ function Brand() {
   );
 }
 
-export function DemoFrame({ children }: { children: React.ReactNode }) {
+export function DemoFrame({ brand, children }: { brand: BrandView; children: React.ReactNode }) {
   return (
     <div className="org-theme min-h-screen bg-bg text-ink lg:grid lg:grid-cols-[var(--oi-nav-expanded)_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-(--oi-z-toast) focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
@@ -122,7 +124,7 @@ export function DemoFrame({ children }: { children: React.ReactNode }) {
         <div className="sticky top-0 flex h-screen flex-col px-3 py-8">
           <Brand />
           <div className="mt-10 flex-1">
-            <NavBody />
+            <NavBody brand={brand} idPrefix="side" />
           </div>
         </div>
       </aside>
@@ -133,7 +135,7 @@ export function DemoFrame({ children }: { children: React.ReactNode }) {
           <span className="hidden label text-muted group-open:inline">Close</span>
         </summary>
         <div className="px-1 pb-6">
-          <NavBody />
+          <NavBody brand={brand} idPrefix="menu" />
         </div>
       </details>
       <main id="main" className="min-w-0 px-4 py-10 md:px-10 lg:px-16 lg:py-14">

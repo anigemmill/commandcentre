@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AssistantChat } from "@/components/assistant/chat";
 import { DueLabel, PageHeader, Section } from "@/components/ui";
-import { demoData } from "@/lib/demo/data";
+import { currentBrand } from "@/lib/demo/brand";
+import { demoData, viewName } from "@/lib/demo/data";
 import { env } from "@/server/env";
 
 export const metadata = { title: "Assistant · Online" };
@@ -15,14 +16,15 @@ const SUGGESTIONS = [
 
 export default async function AssistantPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const about = (await searchParams).about;
-  const d = demoData();
+  const brand = await currentBrand();
+  const d = demoData(undefined, brand);
   const item = d.tasks.find((t) => t.id === about);
   const initialDraft = item ? `Let's talk about "${item.title}". What would make it work harder for our objectives?` : "";
   const upcoming = d.tasks.filter((t) => t.status !== "done" && t.due_date).sort((a, b) => a.due_date!.localeCompare(b.due_date!)).slice(0, 7);
   return (
     <>
       <PageHeader
-        eyebrow="Strategy Assistant"
+        eyebrow={`Strategy Assistant · ${viewName(brand)}`}
         title={<>Talk it <em className="moment">through.</em></>}
         description="Plan upcoming content and campaigns with an assistant that knows your objectives, tasks and workspaces."
       />
@@ -38,7 +40,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
                   <Link href={`/assistant?about=${t.id}`} className="group block">
                     <DueLabel date={t.due_date} today={d.today} />
                     <p className="mt-0.5 text-base text-ink group-hover:underline">{t.title}</p>
-                    <p className="text-sm text-muted">{t.workspace_name}</p>
+                    <p className="text-sm text-muted">{brand === "all" ? `${t.brand_name} · ${t.workspace_name}` : t.workspace_name}</p>
                   </Link>
                 </li>
               ))}
