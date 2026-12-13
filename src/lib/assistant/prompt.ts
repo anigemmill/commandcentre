@@ -28,7 +28,7 @@ export function systemPrompt(today = todayNz(), view: BrandView = "all"): string
     "",
     `Today is ${today} (New Zealand).`,
     "",
-    `Business: ${org.about}. Its name and that description are real; the workspaces, people, objectives and tasks below are test data. Workspaces: ${d.spaces.map((w) => w.name).join("; ")}. Sales and marketing team: ${team.map((p) => `${p.name} (${p.role})`).join("; ")}. ${person.name} is the person using Online.`,
+    `Business: ${org.about}. Its name and that description are real; the workspaces, people, objectives and tasks below are test data. Workspaces: ${d.spaces.map((w) => w.name).join("; ")}. Marketing team (apart from Ani, test people named after their roles): ${team.map((p) => `${p.name} (${p.role})`).join("; ")}. ${person.name} is the person using Online.`,
     `Brands: the same team runs ${brands.map((b) => b.name).join("; ")}. Only the brand names are real. Every task and objective belongs to one brand; keep each brand's voice and audience separate, and point out where brands could work together.`,
     view === "all"
       ? `${person.name} is viewing all brands together.`
@@ -41,7 +41,7 @@ export function systemPrompt(today = todayNz(), view: BrandView = "all"): string
     "Tasks:",
     ...d.tasks.map(
       (t) =>
-        `- ${t.title} | ${t.brand_name} | ${t.workspace_name} | ${STATUS_LABEL[t.status]} | priority ${PRIORITY_LABEL[t.priority]} | ${t.due_date ? `due ${t.due_date}` : "no due date"} | ${t.owner_name}${t.objective_title ? ` | for: ${t.objective_title}` : ""}`,
+        `- ${t.title} | ${t.brand_name} | ${t.area} | ${STATUS_LABEL[t.status]} | priority ${PRIORITY_LABEL[t.priority]} | ${t.due_date ? `due ${t.due_date}` : "no due date"} | ${t.owner_name}${t.objective_title ? ` | for: ${t.objective_title}` : ""}`,
     ),
   ];
   return lines.join("\n");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, brands, demoData, todayNz } from "./data";
+import { addDays, AREAS, brands, demoData, team, todayNz } from "./data";
 
 describe("demo data: one brand (Te Puia)", () => {
   const d = demoData("2026-12-14", "te-puia");
@@ -26,9 +26,9 @@ describe("demo data: one brand (Te Puia)", () => {
   });
 
   it("summarises each person's open, due-this-week, overdue and blocked tasks", () => {
-    const sophie = d.people.find((p) => p.id === "sophie")!;
-    expect([sophie.open.length, sophie.due_week, sophie.overdue, sophie.blocked]).toEqual([2, 2, 1, 0]);
-    expect(sophie.open[0].title).toBe("Send summer rates to inbound tour operators"); // soonest first
+    const growth = d.people.find((p) => p.id === "growth")!;
+    expect([growth.open.length, growth.due_week, growth.overdue, growth.blocked]).toEqual([3, 3, 1, 0]);
+    expect(growth.open[0].title).toBe("Send summer rates to inbound tour operators"); // soonest first
     expect(d.people.reduce((n, p) => n + p.open.length, 0)).toBe(d.counts.open);
   });
 
@@ -73,5 +73,23 @@ describe("demo data: brands", () => {
 
   it("summarises open work per brand", () => {
     expect(all.brands.map((b) => b.open_tasks)).toEqual(each.map((d) => d.counts.open));
+  });
+});
+
+describe("demo data: team and areas", () => {
+  it("has the team's shape: Ani and four test people named after their roles", () => {
+    expect(team.map((p) => p.role)).toEqual([
+      "AI Innovation and Digital Content Manager",
+      "Growth and Performance Manager",
+      "Marketing and Comms Co-ordinator",
+      "Communications and Brand Manager",
+      "General Manager",
+    ]);
+    // Colleagues' real names are never committed to this public repository (owner, 13 Dec 2026).
+    expect(team.filter((p) => p.id !== "ani").every((p) => p.name.endsWith("(Test)"))).toBe(true);
+  });
+
+  it("gives every task one of the known areas", () => {
+    expect(demoData("2026-12-14").tasks.every((t) => (AREAS as readonly string[]).includes(t.area))).toBe(true);
   });
 });

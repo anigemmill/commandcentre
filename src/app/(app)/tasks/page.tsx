@@ -1,50 +1,120 @@
-import Link from "next/link";
-import { TaskTable } from "@/components/demo-lists";
-import { cx, PageHeader } from "@/components/ui";
+import { PeopleCards, TaskList } from "@/components/demo-lists";
+import { buttonClass, PageHeader } from "@/components/ui";
 import { currentBrand } from "@/lib/demo/brand";
-import { demoData, viewName, type Task } from "@/lib/demo/data";
+import { addDays, AREAS, demoData, team, viewName, type Task } from "@/lib/demo/data";
+import { PRIORITY_LABEL, STATUS_LABEL, TASK_PRIORITIES, TASK_STATUSES } from "@/server/task-options";
 
-export const metadata = { title: "Tasks · Online" };
+export const metadata = { title: "Tasks · Te Puia Group" };
 
-const VIEWS = {
-  open: { label: "Open", empty: "No open tasks." },
-  today: { label: "Due today", empty: "Nothing due today." },
-  overdue: { label: "Overdue", empty: "Nothing overdue." },
-  blocked: { label: "Blocked", empty: "Nothing blocked." },
-  done: { label: "Done", empty: "No completed tasks yet." },
-  all: { label: "All", empty: "No tasks yet." },
-} as const;
-type View = keyof typeof VIEWS;
+/*
+  Tasks, laid out like the earlier prototype: a card per person, filters, then tasks grouped by when
+  they're due. Filters are a plain GET form, so a filtered view can be linked and works without
+  JavaScript. The Team page folded into this one (owner's screenshots, 13 Dec 2026).
+*/
+type Params = { owner?: string; area?: string; priority?: string; status?: string; due?: string };
+const STATUS_OPTIONS = [["open", "Open"], ...TASK_STATUSES.map((s) => [s, STATUS_LABEL[s]]), ["all", "All"]] as const;
+const DUE_LABEL = { today: "due today", overdue: "overdue", week: "due this week" } as const;
+const pick = <T extends string>(v: string | undefined, allowed: readonly T[]) => (allowed.includes(v as T) ? (v as T) : undefined);
 
-export default async function Tasks({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
-  const raw = (await searchParams).view;
-  const view: View = raw && raw in VIEWS ? (raw as View) : "open";
+export default async function Tasks({ searchParams }: { searchParams: Promise<Params> }) {
+  const q = await searchParams;
   const brand = await currentBrand();
-  const { tasks: all, today } = demoData(undefined, brand);
-  const pick: Record<View, (t: Task) => boolean> = {
-    open: (t) => t.status !== "done",
-    today: (t) => t.status !== "done" && t.due_date === today,
-    overdue: (t) => t.status !== "done" && !!t.due_date && t.due_date < today,
-    blocked: (t) => t.status === "blocked",
-    done: (t) => t.status === "done",
-    all: () => true,
-  };
+  const d = demoData(undefined, brand);
+  const { today } = d;
+  const owner = pick(q.owner, team.map((p) => p.id));
+  const area = pick(q.area, AREAS);
+  const priority = pick(q.priority, TASK_PRIORITIES);
+  const status = pick(q.status, STATUS_OPTIONS.map(([v]) => v)) ?? "open";
+  const due = pick(q.due, Object.keys(DUE_LABEL) as (keyof typeof DUE_LABEL)[]);
+  const weekEnd = addDays(today, 7);
+
+  const shown = d.tasks.filter(
+    (t) =>
+      (!owner || t.owner_id === owner) &&
+      (!area || t.area === area) &&
+      (!priority || t.priority === priority) &&
+      (status === "all" || (status === "open" ? t.status !== "done" : t.status === status)) &&
+      (!due ||
+        (t.status !== "done" &&
+          t.due_date !== null &&
+          (due === "today" ? t.due_date === today : due === "overdue" ? t.due_date < today : t.due_date <= weekEnd))),
+  );
+  const byDue = (a: Task, b: Task) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999");
+  const groups: { title: string; tasks: Task[] }[] = [
+    { title: "Overdue", tasks: shown.filter((t) => t.status !== "done" && t.due_date !== null && t.due_date < today) },
+    { title: "This week", tasks: shown.filter((t) => t.status !== "done" && t.due_date !== null && t.due_date >= today && t.due_date <= weekEnd) },
+    { title: "Later", tasks: shown.filter((t) => t.status !== "done" && t.due_date !== null && t.due_date > weekEnd) },
+    { title: "No due date", tasks: shown.filter((t) => t.status !== "done" && t.due_date === null) },
+    { title: "Done", tasks: shown.filter((t) => t.status === "done") },
+  ].map((g) => ({ ...g, tasks: g.tasks.sort(byDue) })).filter((g) => g.tasks.length > 0);
+
+  const all = brand === "all";
+  const people = d.people.filter((p) => all || p.open.length > 0);
+  const selectClass = "min-h-9 rounded-md border border-control bg-surface px-2 text-sm text-ink";
   return (
     <>
-      <PageHeader eyebrow={`${viewName(brand)} · all workspaces`} title="Tasks" />
-      <nav aria-label="Task views" className="mb-6 flex flex-wrap gap-1">
-        {(Object.keys(VIEWS) as View[]).map((v) => (
-          <Link
-            key={v}
-            href={v === "open" ? "/tasks" : `/tasks?view=${v}`}
-            aria-current={v === view ? "page" : undefined}
-            className={cx("rounded-pill border px-4 py-1.5 text-sm", v === view ? "border-action bg-action font-medium text-on-action" : "border-line-strong text-ink hover:bg-surface-muted")}
-          >
-            {VIEWS[v].label} <span className="text-xs font-medium tabular-nums">{all.filter(pick[v]).length}</span>
-          </Link>
-        ))}
-      </nav>
-      <TaskTable tasks={all.filter(pick[view])} today={today} showWorkspace showBrand={brand === "all"} empty={VIEWS[view].empty} />
+      <PageHeader
+        title="Tasks"
+        description={all ? "Work for every brand across the Group, sorted by due date." : `Work for ${viewName(brand)}, sorted by due date.`}
+      />
+      <PeopleCards people={people} />
+
+      <form action="/tasks" className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-line pb-4">
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Owner
+          <select name="owner" defaultValue={owner ?? ""} className={selectClass}>
+            <option value="">Everyone</option>
+            {team.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Area
+          <select name="area" defaultValue={area ?? ""} className={selectClass}>
+            <option value="">All areas</option>
+            {AREAS.map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Priority
+          <select name="priority" defaultValue={priority ?? ""} className={selectClass}>
+            <option value="">All</option>
+            {[...TASK_PRIORITIES].reverse().map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Status
+          <select name="status" defaultValue={status} className={selectClass}>
+            {STATUS_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </label>
+        {due && <input type="hidden" name="due" value={due} />}
+        <button type="submit" className={buttonClass("secondary", "sm")}>Apply</button>
+        <p className="ml-auto text-sm text-muted">
+          {shown.length} {shown.length === 1 ? "task" : "tasks"}
+          {due && <> {DUE_LABEL[due]}</>}
+        </p>
+      </form>
+
+      <p className="mt-4 flex items-start gap-2 rounded-lg bg-surface-muted px-4 py-2.5 text-sm text-muted">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="mt-0.5 shrink-0">
+          <circle cx="10" cy="10" r="7" /><path d="M10 9v4.5M10 6.5v.01" />
+        </svg>
+        Sample tasks for the team demo: apart from Ani, the owners are test people, and nothing you change is saved.
+      </p>
+
+      {groups.length === 0 && <p className="py-10 text-sm text-muted">No tasks match these filters.</p>}
+      {groups.map((g) => {
+        const id = `g-${g.title.toLowerCase().replace(/\s+/g, "-")}`;
+        return (
+          <section key={g.title} aria-labelledby={id} className="mt-6">
+            <h2 id={id} className="mb-3 flex items-center gap-2 font-medium text-ink">
+              {g.title}
+              <span className="rounded-pill bg-surface-muted px-2 text-xs tabular-nums text-muted">{g.tasks.length}</span>
+            </h2>
+            <TaskList tasks={g.tasks} today={today} showBrand={all} empty="" />
+          </section>
+        );
+      })}
     </>
   );
 }

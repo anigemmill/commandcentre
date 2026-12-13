@@ -1,16 +1,6 @@
-import { ObjectiveList } from "@/components/demo-lists";
-import { PageHeader } from "@/components/ui";
-import { currentBrand } from "@/lib/demo/brand";
-import { demoData, viewName } from "@/lib/demo/data";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Objectives · Online" };
-
-export default async function Objectives() {
-  const brand = await currentBrand();
-  return (
-    <>
-      <PageHeader eyebrow={`${viewName(brand)} · all workspaces`} title="Objectives" description="What each workspace is working towards. Progress is the share of linked tasks that are done." />
-      <ObjectiveList objectives={demoData(undefined, brand).objectives} showWorkspace showBrand={brand === "all"} empty="No objectives yet." />
-    </>
-  );
+/* Objectives now live on the Strategy page. */
+export default function ObjectivesPage() {
+  redirect("/strategy");
 }

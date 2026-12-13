@@ -54,27 +54,44 @@ const res = await page.request.post(`${BASE}/api/assistant`, { data: { messages:
 expect(res.status() === 503, `with the passcode but no key, the API answers 503 not_connected (got ${res.status()})`);
 expect(cookies.some((c) => c.name === "cc_preview" && c.httpOnly), "the preview cookie is httpOnly");
 
-// Brands: switch to one brand, then back to all of them.
+// Brands: the tabs across the top switch to one brand, then back to the Group (all brands).
 {
   const cb = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await cb.addCookies(cookies);
   const pb = await cb.newPage();
+  const tab = (name) => pb.getByRole("group", { name: "Show brand" }).getByRole("button", { name, exact: true });
   await pb.goto(BASE + "/tasks");
-  const side = pb.locator("aside");
-  expect((await side.getByLabel("Brand").inputValue()) === "all", "the demo shows all brands by default");
-  await side.getByLabel("Brand").selectOption("waimangu");
-  await pb.getByText(/Waimangu Volcanic Valley · all workspaces/i).waitFor({ timeout: 8000 }).catch(() => {});
+  expect((await tab("Group").getAttribute("aria-pressed")) === "true", "the demo shows the Group (all brands) by default");
+  await tab("Waimangu").click();
+  await pb.getByText("Work for Waimangu Volcanic Valley", { exact: false }).waitFor({ timeout: 8000 }).catch(() => {});
   const tasksText = await pb.locator("main").innerText();
-  expect(/Waimangu Volcanic Valley · all workspaces/i.test(tasksText) && /Update Waimangu's summer opening hours/.test(tasksText) && !/Confirm cruise-ship/.test(tasksText), "choosing Waimangu Volcanic Valley shows only its tasks");
-  await pb.goto(BASE + "/team");
+  expect(/Work for Waimangu Volcanic Valley/.test(tasksText) && /Update Waimangu's summer opening hours/.test(tasksText) && !/Confirm cruise-ship/.test(tasksText), "choosing Waimangu shows only its tasks");
+  expect((await tab("Waimangu").getAttribute("aria-pressed")) === "true", "the chosen brand's tab is marked as selected");
+  await pb.goto(BASE + "/strategy");
   expect(!/Āhua Gallery/.test(await pb.locator("main").innerText()), "the brand choice carries to other pages");
   await pb.goto(BASE + "/");
-  await pb.getByRole("button", { name: "Show all brands" }).click();
+  await tab("Group").click();
   await pb.getByRole("button", { name: "View Āhua Gallery only" }).waitFor({ timeout: 8000 }).catch(() => {});
-  expect(/Te Puia · all brands/i.test(await pb.locator("main").innerText()), "Show all brands returns to the combined view");
+  expect(/Across all Te Puia Group brands/.test(await pb.locator("main").innerText()), "the Group tab returns to the combined view");
   await pb.getByRole("button", { name: "View Āhua Gallery only" }).click();
-  await pb.getByText("Show all brands").waitFor({ timeout: 8000 }).catch(() => {});
-  expect((await side.getByLabel("Brand").inputValue()) === "ahua" && !/Confirm cruise-ship/.test(await pb.locator("main").innerText()), "a brand's View button switches to that brand");
+  await tab("Āhua Gallery").and(pb.locator('[aria-pressed="true"]')).waitFor({ timeout: 8000 }).catch(() => {});
+  expect((await tab("Āhua Gallery").getAttribute("aria-pressed")) === "true" && !/Confirm cruise-ship/.test(await pb.locator("main").innerText()), "a brand's View button switches to that brand");
+  // Filters on Tasks: one person's work only.
+  await tab("Group").click();
+  await tab("Group").and(pb.locator('[aria-pressed="true"]')).waitFor({ timeout: 8000 }).catch(() => {});
+  await pb.goto(BASE + "/tasks");
+  await pb.getByLabel("Owner").selectOption("gm");
+  await pb.getByRole("button", { name: "Apply" }).click();
+  await pb.waitForURL(/owner=gm/, { timeout: 8000 }).catch(() => {});
+  const gmText = await pb.locator("main").innerText();
+  expect(/Confirm cruise-ship/.test(gmText) && !/Update January tour times/.test(gmText), "the Owner filter shows one person's tasks");
+  // Search and the "coming soon" pages.
+  await pb.goto(BASE + "/search?q=waimangu");
+  expect(/Update Waimangu's summer opening hours/.test(await pb.locator("main").innerText()), "search finds matching tasks");
+  await pb.goto(BASE + "/agents");
+  expect(/Coming soon in this demo/.test(await pb.locator("main").innerText()), "pages not built yet say so plainly");
+  const missing = await pb.goto(BASE + "/no-such-page");
+  expect(missing?.status() === 404, `an unknown page is a 404 (got ${missing?.status()})`);
   await cb.close();
 }
 
@@ -82,7 +99,7 @@ for (const scheme of ["light", "dark"]) {
   const c2 = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } });
   await c2.addCookies(cookies);
   const p2 = await c2.newPage();
-  for (const path of ["/", "/?brand=one", "/assistant", "/findable", "/team", "/tasks", "/objectives", "/w/summer-season", "/unlock"]) {
+  for (const path of ["/", "/?brand=one", "/assistant", "/findable", "/tasks", "/tasks?owner=growth", "/strategy", "/search?q=summer", "/plan", "/unlock"]) {
     if (path === "/?brand=one") await c2.addCookies([{ name: "cc_brand", value: "waimangu", url: BASE }]); // one brand's view too
     const r = await p2.goto(BASE + path);
     await p2.addScriptTag({ content: axeSource });

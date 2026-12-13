@@ -11,15 +11,18 @@ import type { ObjectiveStatus, TaskPriority, TaskStatus } from "@/server/task-op
 export const HOME_TIMEZONE = "Pacific/Auckland";
 
 export const org = { id: "te-puia", name: "Te Puia", role: "Owner", about: "Te Puia, Rotorua: geothermal valley and home of the New Zealand Māori Arts and Crafts Institute" };
-export const person = { name: "Ani", email: "ani@example.test" };
-/* The sales and marketing team. Ani is the real person using the demo; everyone else is a test person. */
+export const person = { name: "Ani", email: "ani@example.test", role: "AI Innovation and Digital Content Manager" };
+/*
+  The marketing team, in the shape the owner described (13 Dec 2026): a General Manager and four direct
+  reports. Ani is the real person using the demo. Everyone else is a test person named after their role:
+  colleagues' real names are never committed to this public repository (owner, 13 Dec 2026).
+*/
 export const team = [
-  { id: "ani", name: "Ani", role: "Marketing lead" },
-  { id: "ben", name: "Ben Test", role: "Marketing coordinator" },
-  { id: "hana", name: "Hana Test", role: "Sales manager" },
-  { id: "tama", name: "Tama Test", role: "Digital marketing" },
-  { id: "sophie", name: "Sophie Test", role: "Trade and partnerships sales" },
-  { id: "liam", name: "Liam Test", role: "Content and social" },
+  { id: "ani", name: "Ani", role: "AI Innovation and Digital Content Manager" },
+  { id: "growth", name: "Growth Manager (Test)", role: "Growth and Performance Manager" },
+  { id: "comms", name: "Comms Co-ordinator (Test)", role: "Marketing and Comms Co-ordinator" },
+  { id: "brandmgr", name: "Brand Manager (Test)", role: "Communications and Brand Manager" },
+  { id: "gm", name: "General Manager (Test)", role: "General Manager" },
 ] as const;
 type PersonId = (typeof team)[number]["id"];
 const people = Object.fromEntries(team.map((p) => [p.id, p.name])) as Record<PersonId, string>;
@@ -42,6 +45,10 @@ const brandName = (id: BrandId) => brands.find((b) => b.id === id)!.name;
 /** "All brands", or the brand's name. */
 export const viewName = (view: BrandView) => (view === "all" ? "All brands" : brandName(view));
 
+/** The kind of work a task is: shown as a tag and used as a filter. */
+export const AREAS = ["AI discoverability", "Campaigns", "Content", "Email", "Social", "Trade", "Website"] as const;
+export type Area = (typeof AREAS)[number];
+
 export type Workspace = { id: string; name: string; icon: "brand" | "season" };
 export const workspaces: Workspace[] = [
   { id: "brand-and-website", name: "Brand and website", icon: "brand" },
@@ -59,7 +66,7 @@ export function addDays(date: string, days: number): string {
 }
 
 export type Objective = { id: string; brand_id: BrandId; brand_name: string; title: string; workspace_id: string; workspace_name: string; target_date: string; owner_name: string; status: ObjectiveStatus; tasks_done: number; tasks_total: number };
-export type Task = { id: string; brand_id: BrandId; brand_name: string; owner_id: PersonId; title: string; workspace_id: string; workspace_name: string; objective_id: string | null; objective_title: string | null; priority: TaskPriority; due_date: string | null; status: TaskStatus; owner_name: string; description: null; completed_hours_ago?: number };
+export type Task = { id: string; brand_id: BrandId; brand_name: string; owner_id: PersonId; title: string; workspace_id: string; workspace_name: string; objective_id: string | null; objective_title: string | null; priority: TaskPriority; due_date: string | null; status: TaskStatus; owner_name: string; area: Area; description: null; completed_hours_ago?: number };
 
 const ws = (id: string) => workspaces.find((w) => w.id === id)!.name;
 
@@ -72,42 +79,42 @@ const OBJECTIVES: { id: string; brand: BrandId; title: string; workspace_id: str
   { id: "gallery-enquiries", brand: "ahua", title: "Double online enquiries for Āhua Gallery", workspace_id: "brand-and-website", target: 60 },
 ];
 
-type Seed = [brand: BrandId, workspace: string, title: string, objective: string | null, priority: TaskPriority, due: number | null, status: TaskStatus, owner: PersonId, completedHoursAgo?: number];
+type Seed = [brand: BrandId, workspace: string, title: string, objective: string | null, priority: TaskPriority, due: number | null, status: TaskStatus, owner: PersonId, area: Area, completedHoursAgo?: number];
 const TASKS: Seed[] = [
-  ["te-puia", "summer-season", "Confirm photographer for the summer content shoot", "fill", "urgent", 0, "todo", "liam"],
-  ["te-puia", "summer-season", "Send the summer offer to past visitors", "fill", "high", 0, "in_progress", "tama"],
-  ["te-puia", "summer-season", "Update January tour times on the website", "fill", "normal", -2, "todo", "tama"],
-  ["te-puia", "summer-season", "Act on the latest Findable report's top three fixes", "reviews", "normal", 2, "todo", "ben"],
-  ["te-puia", "summer-season", "Check new tour copy with the cultural advisor", "reviews", "high", 6, "blocked", "liam"],
-  ["te-puia", "summer-season", "Brief the summer video with Reel Deal", "fill", "normal", 9, "todo", "ani"],
-  ["te-puia", "summer-season", "Refresh printed visitor guides", null, "low", 15, "todo", "ben"],
-  ["te-puia", "summer-season", "Follow up trade enquiries from Australian wholesalers", "fill", "high", 1, "todo", "sophie"],
-  ["te-puia", "summer-season", "Send summer rates to inbound tour operators", "fill", "normal", -1, "todo", "sophie"],
-  ["te-puia", "summer-season", "Prepare the group bookings pack for schools", "fill", "normal", 4, "todo", "hana"],
-  ["te-puia", "summer-season", "Confirm cruise-ship shore excursion allocations", "fill", "high", 0, "todo", "hana"],
-  ["te-puia", "summer-season", "Draft summer tour descriptions", "fill", "normal", null, "done", "liam", 23],
-  ["te-puia", "summer-season", "Answer common visitor questions on the website", "reviews", "normal", null, "done", "ben", 13],
-  ["te-puia", "summer-season", "Review last month's direct and agent bookings", null, "normal", null, "done", "hana", 30],
-  ["te-puia", "brand-and-website", "Choose the booking platform", "site", "high", 3, "in_review", "ani"],
-  ["te-puia", "brand-and-website", "Write the plan-your-visit page", "site", "normal", 12, "todo", "tama"],
-  ["te-puia", "brand-and-website", "Gather approved photos for the new site", "site", "normal", null, "done", "ben", 7],
-  ["nzmaci", "brand-and-website", "Draft the institute's pages for the new website", "institute-pages", "normal", 5, "todo", "tama"],
-  ["nzmaci", "brand-and-website", "Check the institute's page copy with the cultural advisor", "institute-pages", "high", 8, "todo", "ani"],
-  ["nzmaci", "summer-season", "Send the institute's school-group information to teachers", null, "normal", 2, "in_progress", "hana"],
-  ["nzmaci", "brand-and-website", "Gather approved photos of the institute", "institute-pages", "normal", null, "done", "ben", 40],
-  ["waimangu", "summer-season", "Update Waimangu's summer opening hours online", "waimangu-summer", "high", 0, "todo", "tama"],
-  ["waimangu", "summer-season", "Send Waimangu summer rates to inbound tour operators", "waimangu-summer", "normal", 3, "todo", "sophie"],
-  ["waimangu", "summer-season", "Plan Waimangu's summer social posts", "waimangu-summer", "normal", 7, "todo", "liam"],
-  ["waimangu", "summer-season", "Brief a Waimangu walk video with Reel Deal", "waimangu-summer", "low", 14, "todo", "ani"],
-  ["ahua", "brand-and-website", "Photograph new works for the Āhua Gallery website, with the artists' permission", "gallery-enquiries", "normal", 4, "todo", "liam"],
-  ["ahua", "brand-and-website", "Add an enquiry form to the Āhua Gallery pages", "gallery-enquiries", "high", -1, "blocked", "tama"],
-  ["ahua", "summer-season", "Write the Āhua Gallery December newsletter", null, "normal", 6, "todo", "ben"],
+  ["te-puia", "summer-season", "Confirm photographer for the summer content shoot", "fill", "urgent", 0, "todo", "comms", "Content"],
+  ["te-puia", "summer-season", "Send the summer offer to past visitors", "fill", "high", 0, "in_progress", "growth", "Email"],
+  ["te-puia", "summer-season", "Update January tour times on the website", "fill", "normal", -2, "todo", "ani", "Website"],
+  ["te-puia", "summer-season", "Act on the latest Findable report's top three fixes", "reviews", "normal", 2, "todo", "ani", "AI discoverability"],
+  ["te-puia", "summer-season", "Check new tour copy with the cultural advisor", "reviews", "high", 6, "blocked", "brandmgr", "Content"],
+  ["te-puia", "summer-season", "Brief the summer video with Reel Deal", "fill", "normal", 9, "todo", "ani", "Content"],
+  ["te-puia", "summer-season", "Refresh printed visitor guides", null, "low", 15, "todo", "comms", "Campaigns"],
+  ["te-puia", "summer-season", "Follow up trade enquiries from Australian wholesalers", "fill", "high", 1, "todo", "gm", "Trade"],
+  ["te-puia", "summer-season", "Send summer rates to inbound tour operators", "fill", "normal", -1, "todo", "growth", "Trade"],
+  ["te-puia", "summer-season", "Prepare the group bookings pack for schools", "fill", "normal", 4, "todo", "comms", "Campaigns"],
+  ["te-puia", "summer-season", "Confirm cruise-ship shore excursion allocations", "fill", "high", 0, "todo", "gm", "Trade"],
+  ["te-puia", "summer-season", "Draft summer tour descriptions", "fill", "normal", null, "done", "brandmgr", "Content", 23],
+  ["te-puia", "summer-season", "Answer common visitor questions on the website", "reviews", "normal", null, "done", "ani", "AI discoverability", 13],
+  ["te-puia", "summer-season", "Review last month's direct and agent bookings", null, "normal", null, "done", "growth", "Campaigns", 30],
+  ["te-puia", "brand-and-website", "Choose the booking platform", "site", "high", 3, "in_review", "growth", "Website"],
+  ["te-puia", "brand-and-website", "Write the plan-your-visit page", "site", "normal", 12, "todo", "ani", "Website"],
+  ["te-puia", "brand-and-website", "Gather approved photos for the new site", "site", "normal", null, "done", "brandmgr", "Website", 7],
+  ["nzmaci", "brand-and-website", "Draft the institute's pages for the new website", "institute-pages", "normal", 5, "todo", "ani", "Website"],
+  ["nzmaci", "brand-and-website", "Check the institute's page copy with the cultural advisor", "institute-pages", "high", 8, "todo", "brandmgr", "Content"],
+  ["nzmaci", "summer-season", "Send the institute's school-group information to teachers", null, "normal", 2, "in_progress", "comms", "Email"],
+  ["nzmaci", "brand-and-website", "Gather approved photos of the institute", "institute-pages", "normal", null, "done", "brandmgr", "Content", 40],
+  ["waimangu", "summer-season", "Update Waimangu's summer opening hours online", "waimangu-summer", "high", 0, "todo", "ani", "Website"],
+  ["waimangu", "summer-season", "Send Waimangu summer rates to inbound tour operators", "waimangu-summer", "normal", 3, "todo", "growth", "Trade"],
+  ["waimangu", "summer-season", "Plan Waimangu's summer social posts", "waimangu-summer", "normal", 7, "todo", "comms", "Social"],
+  ["waimangu", "summer-season", "Brief a Waimangu walk video with Reel Deal", "waimangu-summer", "low", 14, "todo", "ani", "Content"],
+  ["ahua", "brand-and-website", "Photograph new works for the Āhua Gallery website, with the artists' permission", "gallery-enquiries", "normal", 4, "todo", "comms", "Content"],
+  ["ahua", "brand-and-website", "Add an enquiry form to the Āhua Gallery pages", "gallery-enquiries", "high", -1, "blocked", "growth", "Website"],
+  ["ahua", "summer-season", "Write the Āhua Gallery December newsletter", null, "normal", 6, "todo", "comms", "Email"],
 ];
 
 /** The demo's data for one brand, or for all brands together (the default). */
 export function demoData(today = todayNz(), brand: BrandView = "all") {
   const inView = (b: BrandId) => brand === "all" || b === brand;
-  const tasks: Task[] = TASKS.map(([b, w, title, o, priority, due, status, owner, hours], i) => ({
+  const tasks: Task[] = TASKS.map(([b, w, title, o, priority, due, status, owner, area, hours], i) => ({
     id: `t${i + 1}`,
     brand_id: b,
     brand_name: brandName(b),
@@ -121,6 +128,7 @@ export function demoData(today = todayNz(), brand: BrandView = "all") {
     due_date: due === null ? null : addDays(today, due),
     status,
     owner_name: people[owner],
+    area,
     description: null,
     completed_hours_ago: hours,
   })).filter((t) => inView(t.brand_id));

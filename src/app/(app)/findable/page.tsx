@@ -1,7 +1,7 @@
 import { ReportImporter } from "@/components/findable-reports";
 import { ButtonLink, PageHeader, Section } from "@/components/ui";
 
-export const metadata = { title: "Findable reports · Online" };
+export const metadata = { title: "Findable reports · Te Puia Group" };
 
 /*
   Import Findable's PDF reports so the assistant can turn their findings into content and marketing
@@ -13,8 +13,8 @@ export default function FindablePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Findable"
-        title={<>Bring in your <em className="moment">Findable</em> reports.</>}
+        eyebrow="Discoverability"
+        title="Findable reports"
         description="Import the PDF reports Findable produces, then ask the assistant what they mean for your content and marketing."
         actions={<ButtonLink variant="secondary" href="/assistant">Open the assistant</ButtonLink>}
       />

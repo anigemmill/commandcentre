@@ -65,7 +65,7 @@ describe("system prompt", () => {
     expect(p).toMatch(/Never claim something has been done/);
     expect(p).toMatch(/cultural advisor/);
     expect(p).toMatch(/Reel Deal and search visibility in Findable/);
-    expect(p).toMatch(/Confirm photographer for the summer content shoot \| Te Puia \| Summer season \| To do \| priority Urgent \| due 2026-12-14/);
+    expect(p).toMatch(/Confirm photographer for the summer content shoot \| Te Puia \| Content \| To do \| priority Urgent \| due 2026-12-14/);
     expect(p).toMatch(/Grow summer guided-tour bookings by 15% \(Te Puia; Summer season; target 2027-01-28; 1 of 9 linked tasks done\)/);
   });
 

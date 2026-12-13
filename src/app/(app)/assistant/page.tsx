@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { AssistantChat } from "@/components/assistant/chat";
-import { DueLabel, PageHeader, Section } from "@/components/ui";
+import { DueLabel, PageHeader, Panel } from "@/components/ui";
 import { currentBrand } from "@/lib/demo/brand";
 import { demoData, viewName } from "@/lib/demo/data";
 import { env } from "@/server/env";
 
-export const metadata = { title: "Assistant · Online" };
+export const metadata = { title: "Strategy assistant · Te Puia Group" };
 
 const SUGGESTIONS = [
   "What content should we plan to grow summer tour bookings?",
@@ -24,29 +24,28 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader
-        eyebrow={`Strategy Assistant · ${viewName(brand)}`}
-        title={<>Talk it <em className="moment">through.</em></>}
-        description="Plan upcoming content and campaigns with an assistant that knows your objectives, tasks and workspaces."
+        title="Strategy assistant"
+        description={`Plan content and campaigns for ${brand === "all" ? "the Group" : viewName(brand)} with an assistant that knows your objectives and tasks.`}
       />
       <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-8">
           <AssistantChat key={item?.id ?? "new"} connected={Boolean(env().ANTHROPIC_API_KEY)} suggestions={SUGGESTIONS} initialDraft={initialDraft} />
         </div>
         <div className="lg:col-span-4">
-          <Section label="Coming up">
+          <Panel title="Coming up">
             <ul>
               {upcoming.map((t) => (
-                <li key={t.id} className="border-b border-line py-3.5 last:border-0">
+                <li key={t.id} className="mb-2 rounded-lg border border-line bg-surface px-4 py-3 last:mb-0">
                   <Link href={`/assistant?about=${t.id}`} className="group block">
                     <DueLabel date={t.due_date} today={d.today} />
                     <p className="mt-0.5 text-base text-ink group-hover:underline">{t.title}</p>
-                    <p className="text-sm text-muted">{brand === "all" ? `${t.brand_name} · ${t.workspace_name}` : t.workspace_name}</p>
+                    <p className="text-sm text-muted">{brand === "all" ? `${t.brand_name} · ${t.owner_name}` : t.owner_name}</p>
                   </Link>
                 </li>
               ))}
             </ul>
-            <p className="pt-3 text-xs text-muted">Choose an item to discuss it. Test data.</p>
-          </Section>
+            <p className="px-1 pt-3 text-xs text-muted">Choose an item to discuss it. Sample data.</p>
+          </Panel>
         </div>
       </div>
     </>

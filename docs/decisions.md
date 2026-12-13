@@ -287,6 +287,23 @@ sign-off.
 - **Assessment:** `docs/product/seven-agent-workforce-assessment.md`. It is awaiting owner answers (its
   §11) before implementation.
 
+## 2026-12-13: demo layout matched to the earlier Te Puia Group prototype (owner request)
+
+- **Layout:** the team demo now follows the earlier "Marketing Command Centre" prototype the owner said
+  worked well. That means a light sidebar in two groups ("Command centre", "Channels & insight"), brand
+  tabs, search and Create in the top bar, people cards on Tasks, and grouped task rows.
+- **Rebuilt from screenshots:** the prototype's source code was not found, so the layout is rebuilt from
+  screenshots. Its workbook content is not reused.
+- **Names:** apart from Ani, team members are test people named after their roles, for example
+  "Growth Manager (Test)". Real colleague names are never committed.
+- **Unbuilt pages:** these show in the nav marked "Soon". Each opens a page that says what it will hold.
+- **Tasks and brands:** Team is folded into Tasks. Workspaces are replaced by brands plus an `area` on each
+  task (Website, Social, Trade …). Objectives now sit under Strategy.
+- **Theme:** the Te Puia forest, ivory and sage colours go through the theme engine and pass the contrast
+  checks. Brand dot colours live in `tokens/te-puia-demo.css`.
+- **Still to come:** Agents (the seven agents), Discoverability (with Findable reports), Performance &
+  insights, Integrated plan, Campaigns & content, Website & digital and Intelligence, in that order.
+
 ## Open questions for the owner
 
 1. ~~`accounts-dev` correction~~: done 19 Nov (recreated).

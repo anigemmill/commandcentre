@@ -10,7 +10,7 @@ import { MAX_REPORT_BYTES, MAX_REPORT_BYTES_TOTAL, MAX_REPORTS } from "@/lib/ass
   assistant with each question and forgotten when the tab is closed or reloaded.
 */
 export type Report = { name: string; data: string; bytes: number };
-type Ctx = { reports: Report[]; add: (r: Report) => void; remove: (name: string) => void };
+type Ctx = { reports: Report[]; add: (r: Report) => void; remove: (name: string) => void; clear: () => void };
 const ReportsContext = createContext<Ctx | null>(null);
 
 export function ReportsProvider({ children }: { children: React.ReactNode }) {
@@ -19,6 +19,7 @@ export function ReportsProvider({ children }: { children: React.ReactNode }) {
     reports,
     add: (r) => setReports((list) => [...list.filter((x) => x.name !== r.name), r]),
     remove: (name) => setReports((list) => list.filter((x) => x.name !== name)),
+    clear: () => setReports([]),
   };
   return <ReportsContext.Provider value={value}>{children}</ReportsContext.Provider>;
 }

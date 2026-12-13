@@ -47,17 +47,64 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
   return <p className={cx("label text-muted", className)}>{children}</p>;
 }
 
+/** Page title, a one-line description and the page's main actions (the earlier prototype's layout). */
 export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-6 pb-10 md:flex-row md:items-end md:justify-between">
+    <header className="flex flex-col gap-4 pb-6 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[72ch]">
-        {eyebrow && <Eyebrow className="mb-4">[ {eyebrow} ]</Eyebrow>}
-        <h1 className="font-display text-[2.75rem] font-medium leading-[1.02] tracking-[-0.04em] md:text-[4rem]">{title}</h1>
-        {description && <p className="mt-3 text-md text-muted">{description}</p>}
+        {eyebrow && <p className="mb-1 text-sm text-muted">{eyebrow}</p>}
+        <h1 className="font-display text-[2rem] font-normal leading-tight tracking-[-0.02em] text-ink">{title}</h1>
+        {description && <p className="mt-1 text-base text-muted">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 gap-3">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </header>
   );
+}
+
+/** A soft panel holding white rows or cards, with a heading and an optional action. */
+export function Panel({ title, id, action, className, children }: { title: string; id?: string; action?: ReactNode; className?: string; children: ReactNode }) {
+  const headingId = id ?? `p-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  return (
+    <section aria-labelledby={headingId} className={cx("rounded-xl bg-surface-muted p-4", className)}>
+      <div className="flex min-h-9 items-center justify-between gap-3 px-1 pb-3">
+        <h2 id={headingId} className="font-medium text-ink">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** A white figure card: label, big number and a note. */
+export function StatCard({ label, value, note, href, alert }: { label: string; value: number | string; note?: ReactNode; href?: string; alert?: boolean }) {
+  const body = (
+    <>
+      <p className="text-sm text-muted">{label}</p>
+      <p className={cx("mt-2 font-display text-[1.75rem] leading-none tabular-nums", alert ? "text-danger" : "text-ink")}>
+        {value}
+        {alert && <span className="sr-only"> (needs attention)</span>}
+      </p>
+      {note && <p className="mt-2 text-sm text-muted">{note}</p>}
+    </>
+  );
+  const cls = "block rounded-xl border border-line bg-surface p-4";
+  return href ? <Link href={href} className={cx(cls, "hover:border-control")}>{body}</Link> : <div className={cls}>{body}</div>;
+}
+
+/** Small outlined tag, e.g. a task's area. */
+export function Tag({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cx("inline-flex items-center rounded-md border border-line px-1.5 text-xs text-ink", className)}>{children}</span>;
+}
+
+/** Priority as a tag: High and Urgent stand out, Normal and Low stay quiet. */
+export function PriorityTag({ priority }: { priority: TaskPriority }) {
+  if (priority === "normal" || priority === "low") return <span className="text-xs text-muted">{PRIORITY_LABEL[priority]}</span>;
+  return <span className="inline-flex items-center rounded-md bg-danger-soft px-1.5 text-xs font-medium text-danger">{PRIORITY_LABEL[priority]}</span>;
+}
+
+/** A person's initial in a circle. Decorative: the name is always shown or announced next to it. */
+export function Avatar({ name, className }: { name: string; className?: string }) {
+  return <span aria-hidden="true" className={cx("grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-medium text-on-brand", className)}>{name[0]}</span>;
 }
 
 /** A content group: mono label above a hairline rule. No card. */

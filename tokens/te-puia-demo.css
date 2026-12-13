@@ -1,0 +1,35 @@
+/*
+  Team demo, Te Puia Group: colours that identify each brand (a dot next to the brand's name, never
+  colour alone) and the soft fill behind "High" priority tags. Decorative marks only: every dot sits
+  beside the brand's name in text. The page palette itself comes from the theme engine
+  (src/design/theme.ts, TE_PUIA_DEMO_BRAND).
+*/
+:root {
+  --cc-dot-group: #2b3b2c;
+  --cc-dot-te-puia: #c0392b;
+  --cc-dot-waimangu: #3f7f66;
+  --cc-dot-ahua: #a9825c;
+  --cc-dot-nzmaci: #3a3a3a;
+  --cc-danger-soft: #fbe4e1;
+  --cc-sage-soft: #e7ede1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.mode-light) {
+    --cc-dot-group: #b9c9b3;
+    --cc-dot-te-puia: #f08a7e;
+    --cc-dot-waimangu: #7fc2a4;
+    --cc-dot-ahua: #d9b48c;
+    --cc-dot-nzmaci: #d6d6d6;
+    --cc-danger-soft: #4a2622;
+    --cc-sage-soft: #2c3a2d;
+  }
+}
+:root.mode-dark {
+  --cc-dot-group: #b9c9b3;
+  --cc-dot-te-puia: #f08a7e;
+  --cc-dot-waimangu: #7fc2a4;
+  --cc-dot-ahua: #d9b48c;
+  --cc-dot-nzmaci: #d6d6d6;
+  --cc-danger-soft: #4a2622;
+  --cc-sage-soft: #2c3a2d;
+}
