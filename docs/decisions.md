@@ -246,7 +246,7 @@ sign-off.
 
 ## 2026-12-13: one organisation, several brands (owner request)
 
-- Te Puia's team runs **Te Puia, New Zealand Māori Arts & Crafts Institute, Waimangu and Āhua Gallery**.
+- Te Puia's team runs **Te Puia, New Zealand Māori Arts & Crafts Institute, Waimangu Volcanic Valley and Āhua Gallery**.
   The demo models them as **brands inside one organisation** (blueprint: multi-brand organisations, a
   brand selector). Every task and objective belongs to one brand. Workspaces and the team are shared.
 - A **brand switcher** in the navigation shows one brand or "All brands" (the default). The choice is a

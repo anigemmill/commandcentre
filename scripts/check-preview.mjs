@@ -63,9 +63,9 @@ expect(cookies.some((c) => c.name === "cc_preview" && c.httpOnly), "the preview 
   const side = pb.locator("aside");
   expect((await side.getByLabel("Brand").inputValue()) === "all", "the demo shows all brands by default");
   await side.getByLabel("Brand").selectOption("waimangu");
-  await pb.getByText(/Waimangu · all workspaces/i).waitFor({ timeout: 8000 }).catch(() => {});
+  await pb.getByText(/Waimangu Volcanic Valley · all workspaces/i).waitFor({ timeout: 8000 }).catch(() => {});
   const tasksText = await pb.locator("main").innerText();
-  expect(/Waimangu · all workspaces/i.test(tasksText) && /Update Waimangu's summer opening hours/.test(tasksText) && !/Confirm cruise-ship/.test(tasksText), "choosing Waimangu shows only Waimangu's tasks");
+  expect(/Waimangu Volcanic Valley · all workspaces/i.test(tasksText) && /Update Waimangu's summer opening hours/.test(tasksText) && !/Confirm cruise-ship/.test(tasksText), "choosing Waimangu Volcanic Valley shows only its tasks");
   await pb.goto(BASE + "/team");
   expect(!/Āhua Gallery/.test(await pb.locator("main").innerText()), "the brand choice carries to other pages");
   await pb.goto(BASE + "/");

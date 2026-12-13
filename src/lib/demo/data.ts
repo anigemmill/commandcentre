@@ -32,7 +32,7 @@ const people = Object.fromEntries(team.map((p) => [p.id, p.name])) as Record<Per
 export const brands = [
   { id: "te-puia", name: "Te Puia", short: "Te Puia" },
   { id: "nzmaci", name: "New Zealand Māori Arts & Crafts Institute", short: "NZMACI" },
-  { id: "waimangu", name: "Waimangu", short: "Waimangu" },
+  { id: "waimangu", name: "Waimangu Volcanic Valley", short: "Waimangu" },
   { id: "ahua", name: "Āhua Gallery", short: "Āhua Gallery" },
 ] as const;
 export type BrandId = (typeof brands)[number]["id"];

@@ -44,7 +44,7 @@ describe("demo data: brands", () => {
   const each = brands.map((b) => demoData("2026-12-14", b.id));
 
   it("has the four brands the team runs", () => {
-    expect(brands.map((b) => b.name)).toEqual(["Te Puia", "New Zealand Māori Arts & Crafts Institute", "Waimangu", "Āhua Gallery"]);
+    expect(brands.map((b) => b.name)).toEqual(["Te Puia", "New Zealand Māori Arts & Crafts Institute", "Waimangu Volcanic Valley", "Āhua Gallery"]);
   });
 
   it("shows all brands by default, and each brand adds up to the whole", () => {

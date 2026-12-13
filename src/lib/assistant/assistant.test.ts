@@ -75,10 +75,10 @@ describe("system prompt", () => {
 
   it("knows every brand, and which one the person is viewing", () => {
     const all = systemPrompt("2026-12-14");
-    expect(all).toMatch(/Te Puia; New Zealand Māori Arts & Crafts Institute; Waimangu; Āhua Gallery/);
+    expect(all).toMatch(/Te Puia; New Zealand Māori Arts & Crafts Institute; Waimangu Volcanic Valley; Āhua Gallery/);
     expect(all).toMatch(/viewing all brands/);
     const one = systemPrompt("2026-12-14", "waimangu");
-    expect(one).toMatch(/viewing Waimangu: focus on that brand/);
+    expect(one).toMatch(/viewing Waimangu Volcanic Valley: focus on that brand/);
     expect(one).toMatch(/Add an enquiry form to the Āhua Gallery pages \| Āhua Gallery/); // still knows the rest
   });
 });
