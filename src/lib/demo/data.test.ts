@@ -20,14 +20,14 @@ describe("demo data", () => {
   });
 
   it("keeps dates relative to today", () => {
-    expect(d.tasks.find((t) => t.title.startsWith("Update departure"))!.due_date).toBe("2026-12-12");
+    expect(d.tasks.find((t) => t.title.startsWith("Update January"))!.due_date).toBe("2026-12-12");
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(todayNz(new Date("2026-12-13T12:00:00Z"))).toBe("2026-12-14"); // NZDT is UTC+13
   });
 
   it("puts overdue, urgent and blocked work in focus", () => {
     expect(d.focus.map((t) => t.title)).toEqual(
-      expect.arrayContaining(["Update departure calendar for January", "Confirm photographer for the Abel Tasman shoot", "Set up review request after each tour"]),
+      expect.arrayContaining(["Update January tour times on the website", "Confirm photographer for the summer content shoot", "Check new tour copy with the cultural advisor"]),
     );
   });
 });

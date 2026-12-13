@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { formatBytes, useReports } from "@/components/findable-reports";
 import { buttonClass, controlClass } from "@/components/ui";
 import { toBlocks, type Span } from "@/lib/assistant/format";
 import { MAX_MESSAGE_CHARS, MAX_MESSAGES } from "@/lib/assistant/request";
@@ -51,6 +53,7 @@ function Reply({ text }: { text: string }) {
 }
 
 export function AssistantChat({ connected, suggestions, initialDraft }: { connected: boolean; suggestions: string[]; initialDraft: string }) {
+  const { reports } = useReports();
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState(initialDraft);
   const [busy, setBusy] = useState(false);
@@ -75,7 +78,7 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
     setError(null);
     setBusy(true);
     try {
-      const res = await fetch("/api/assistant", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history }) });
+      const res = await fetch("/api/assistant", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history, reports: reports.map(({ name, data }) => ({ name, data })) }) });
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
         const msg = data.error === "not_connected" ? "The assistant isn't connected yet: an administrator needs to add the Anthropic API key." : data.error ?? "The assistant couldn't reply. Try again.";
@@ -147,6 +150,18 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
           {error}
         </p>
       )}
+      <p className="text-sm text-muted">
+        {reports.length > 0 ? (
+          <>
+            Findable reports attached: <span className="text-ink">{reports.map((r) => `${r.name} (${formatBytes(r.bytes)})`).join(", ")}</span>.{" "}
+            <Link href="/findable" className="text-accent-ink underline decoration-line underline-offset-4">Manage</Link>
+          </>
+        ) : (
+          <>
+            No Findable reports attached. <Link href="/findable" className="text-accent-ink underline decoration-line underline-offset-4">Import a report</Link>
+          </>
+        )}
+      </p>
       <form
         className="flex flex-col gap-2 sm:flex-row sm:items-end"
         onSubmit={(e) => {

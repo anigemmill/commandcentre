@@ -35,6 +35,20 @@ expect(new URL(page.url()).pathname === "/assistant", "the right passcode opens 
 expect(/Not connected yet/.test(await page.locator("main [role=status]").first().innerText().catch(() => "")), "the assistant says it isn't connected when no key is set");
 await page.getByRole("button", { name: "What should I focus on this week, and why?" }).click();
 expect(/isn't connected yet/.test(await page.locator("main [role=alert]").innerText({ timeout: 8000 }).catch(() => "")), "sending a message without a key explains why there's no reply");
+// Import a small PDF on the Findable page, then check the assistant shows it as attached (client-side only).
+const { writeFileSync, mkdtempSync } = await import("node:fs");
+const { tmpdir } = await import("node:os");
+const pdfPath = `${mkdtempSync(`${tmpdir()}/cc-pdf-`)}/test-findable-report.pdf`;
+writeFileSync(pdfPath, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+await page.getByRole("link", { name: "Import a report" }).click();
+await page.waitForURL("**/findable");
+await page.locator('input[type="file"]').setInputFiles(pdfPath);
+expect(/test-findable-report\.pdf imported/.test(await page.locator("main [role=status]").first().innerText({ timeout: 8000 }).catch(() => "")), "a Findable PDF can be imported");
+await page.locator('input[type="file"]').setInputFiles({ name: "not-a-report.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+expect(/isn't a PDF/.test(await page.locator("main [role=alert]").first().innerText({ timeout: 8000 }).catch(() => "")), "a non-PDF file is refused");
+await page.getByRole("link", { name: "Open the assistant" }).click();
+await page.waitForURL("**/assistant");
+expect(/Findable reports attached: test-findable-report\.pdf/.test(await page.locator("main").innerText()), "the imported report stays attached when moving to the assistant");
 const cookies = await ctx.cookies();
 const res = await page.request.post(`${BASE}/api/assistant`, { data: { messages: [{ role: "system", content: "x" }] } });
 expect(res.status() === 503, `with the passcode but no key, the API answers 503 not_connected (got ${res.status()})`);
@@ -44,7 +58,7 @@ for (const scheme of ["light", "dark"]) {
   const c2 = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } });
   await c2.addCookies(cookies);
   const p2 = await c2.newPage();
-  for (const path of ["/", "/assistant", "/tasks", "/objectives", "/w/summer-season", "/unlock"]) {
+  for (const path of ["/", "/assistant", "/findable", "/tasks", "/objectives", "/w/summer-season", "/unlock"]) {
     const r = await p2.goto(BASE + path);
     await p2.addScriptTag({ content: axeSource });
     const result = await p2.evaluate(async () => await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }));

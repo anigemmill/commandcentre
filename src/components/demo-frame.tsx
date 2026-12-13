@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ReportsProvider } from "@/components/findable-reports";
 import { OiMark } from "@/components/oi-mark";
 import { cx } from "@/components/ui";
 import { org, person, workspaces } from "@/lib/demo/data";
@@ -15,6 +16,7 @@ const icons = {
   tasks: <><path d="m4 6 1.5 1.5L8 5" /><path d="M11 6.5h6" /><path d="m4 12.5 1.5 1.5L8 11.5" /><path d="M11 13h6" /></>,
   objectives: <><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="3.5" /><circle cx="10" cy="10" r=".75" fill="currentColor" /></>,
   workspaces: <><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="11" y="3" width="6" height="6" rx="1" /><rect x="3" y="11" width="6" height="6" rx="1" /><rect x="11" y="11" width="6" height="6" rx="1" /></>,
+  findable: <><path d="M11.5 3H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6.5z" /><path d="M11.5 3v3.5H15" /><circle cx="9.5" cy="11.5" r="2" /><path d="m11 13 1.5 1.5" /></>,
   assistant: <><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h0A1.5 1.5 0 0 1 4 11.5z" /><path d="M7.5 8.5h5" /></>,
 };
 function Icon({ name }: { name: keyof typeof icons }) {
@@ -71,10 +73,14 @@ function NavBody() {
             </li>
           ))}
         </ul>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-col gap-0.5">
           <NavLink href="/assistant" active={path.startsWith("/assistant")}>
             <Icon name="assistant" />
             Assistant
+          </NavLink>
+          <NavLink href="/findable" active={path.startsWith("/findable")}>
+            <Icon name="findable" />
+            Findable reports
           </NavLink>
         </div>
       </nav>
@@ -126,7 +132,9 @@ export function DemoFrame({ children }: { children: React.ReactNode }) {
         </div>
       </details>
       <main id="main" className="min-w-0 px-4 py-10 md:px-10 lg:px-16 lg:py-14">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">
+          <ReportsProvider>{children}</ReportsProvider>
+        </div>
       </main>
     </div>
   );

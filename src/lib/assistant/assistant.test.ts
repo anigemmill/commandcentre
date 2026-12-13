@@ -25,6 +25,26 @@ describe("assistant request validation", () => {
   });
 });
 
+describe("attached Findable reports", () => {
+  const msg = { messages: [{ role: "user", content: "Summarise the report" }] };
+  const pdf = Buffer.from("%PDF-1.4 test report").toString("base64");
+
+  it("accepts PDF reports and defaults to none", () => {
+    expect(AssistantRequest.safeParse(msg).success).toBe(true);
+    const r = AssistantRequest.safeParse({ ...msg, reports: [{ name: "te-puia-findable.pdf", data: pdf }] });
+    expect(r.success).toBe(true);
+  });
+
+  it.each([
+    ["a file that isn't a PDF", [{ name: "x.pdf", data: Buffer.from("<html>").toString("base64") }]],
+    ["data that isn't base64", [{ name: "x.pdf", data: "JVBERi0%%%" }]],
+    ["a report over 3 MB", [{ name: "big.pdf", data: "JVBERi0" + "A".repeat(4.2 * 1024 * 1024) }]],
+    ["more than three reports", Array.from({ length: 4 }, (_, i) => ({ name: `r${i}.pdf`, data: pdf }))],
+  ])("rejects %s", (_, reports) => {
+    expect(AssistantRequest.safeParse({ ...msg, reports }).success).toBe(false);
+  });
+});
+
 describe("rate limiter", () => {
   it("allows up to the limit within the window, then asks to wait", () => {
     const limit = createRateLimiter(2, 60_000);
@@ -45,8 +65,8 @@ describe("system prompt", () => {
     expect(p).toMatch(/Never claim something has been done/);
     expect(p).toMatch(/cultural advisor/);
     expect(p).toMatch(/Reel Deal and search visibility in Findable/);
-    expect(p).toMatch(/Confirm photographer for the Abel Tasman shoot \| Summer season \| To do \| priority Urgent \| due 2026-12-14/);
-    expect(p).toMatch(/Fill 80% of summer departures \(Summer season; target 2027-01-28; 1 of 5 linked tasks done\)/);
+    expect(p).toMatch(/Confirm photographer for the summer content shoot \| Summer season \| To do \| priority Urgent \| due 2026-12-14/);
+    expect(p).toMatch(/Grow summer guided-tour bookings by 15% \(Summer season; target 2027-01-28; 1 of 5 linked tasks done\)/);
   });
 
   it("is the same for the same day (so it can be cached)", () => {

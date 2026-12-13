@@ -1,14 +1,16 @@
 /*
-  TEST DATA for the team demo of Online. The same test organisation, people, workspaces, objectives
-  and tasks as Online's development seed (claude/cc-mvp scripts/dev-seed.ts), with dates relative to
-  today in New Zealand, so the demo always looks current. Nothing here is saved or real; every screen
-  says so. Replaced by the real app (and its database) once Online is deployed.
+  TEST DATA for the team demo of Online, set up as Te Puia (owner's request, 13 Dec 2026). Te Puia is
+  a real organisation; only its name and public description are real here. The people, workspaces,
+  objectives and tasks are invented, generic marketing work, shaped like Online's development seed
+  (claude/cc-mvp scripts/dev-seed.ts), with dates relative to today in New Zealand. Nothing is saved;
+  every screen says "test data". No cultural content is invented: tasks that touch it go to the
+  cultural advisor. Replaced by the real app (and its database) once Online is deployed.
 */
 import type { ObjectiveStatus, TaskPriority, TaskStatus } from "@/server/task-options";
 
 export const HOME_TIMEZONE = "Pacific/Auckland";
 
-export const org = { id: "coastal-tours", name: "Test Org: Coastal Tours", role: "Owner" };
+export const org = { id: "te-puia", name: "Te Puia", role: "Owner", about: "Te Puia, Rotorua: geothermal valley and home of the New Zealand Māori Arts and Crafts Institute" };
 export const person = { name: "Aroha Test", email: "aroha@example.test" };
 const people = { aroha: "Aroha Test", ben: "Ben Test" };
 
@@ -34,25 +36,25 @@ export type Task = { id: string; title: string; workspace_id: string; workspace_
 const ws = (id: string) => workspaces.find((w) => w.id === id)!.name;
 
 const OBJECTIVES = [
-  { id: "fill", title: "Fill 80% of summer departures", workspace_id: "summer-season", target: 45 },
-  { id: "reviews", title: "Reach 150 five-star reviews", workspace_id: "summer-season", target: 70 },
+  { id: "fill", title: "Grow summer guided-tour bookings by 15%", workspace_id: "summer-season", target: 45 },
+  { id: "reviews", title: "Be recommended in AI answers for 'things to do in Rotorua'", workspace_id: "summer-season", target: 70 },
   { id: "site", title: "Relaunch the bookings website", workspace_id: "brand-and-website", target: 28 },
 ] as const;
 
 type Seed = [workspace: string, title: string, objective: string | null, priority: TaskPriority, due: number | null, status?: TaskStatus, owner?: keyof typeof people, completedHoursAgo?: number];
 const TASKS: Seed[] = [
-  ["summer-season", "Confirm photographer for the Abel Tasman shoot", "fill", "urgent", 0],
-  ["summer-season", "Send early-bird offer to past guests", "fill", "high", 0, "in_progress"],
-  ["summer-season", "Update departure calendar for January", "fill", "normal", -2],
-  ["summer-season", "Reply to this week's reviews", "reviews", "normal", 2, "todo", "ben"],
-  ["summer-season", "Set up review request after each tour", "reviews", "high", 6, "blocked", "ben"],
+  ["summer-season", "Confirm photographer for the summer content shoot", "fill", "urgent", 0],
+  ["summer-season", "Send the summer offer to past visitors", "fill", "high", 0, "in_progress"],
+  ["summer-season", "Update January tour times on the website", "fill", "normal", -2],
+  ["summer-season", "Act on the latest Findable report's top three fixes", "reviews", "normal", 2, "todo", "ben"],
+  ["summer-season", "Check new tour copy with the cultural advisor", "reviews", "high", 6, "blocked", "ben"],
   ["summer-season", "Brief the summer video with Reel Deal", "fill", "normal", 9],
-  ["summer-season", "Print new brochures", null, "low", 15],
-  ["summer-season", "Draft summer itinerary copy", "fill", "normal", null, "done", "aroha", 23],
-  ["summer-season", "Collect guest photo permissions", "reviews", "normal", null, "done", "ben", 13],
+  ["summer-season", "Refresh printed visitor guides", null, "low", 15],
+  ["summer-season", "Draft summer tour descriptions", "fill", "normal", null, "done", "aroha", 23],
+  ["summer-season", "Answer common visitor questions on the website", "reviews", "normal", null, "done", "ben", 13],
   ["brand-and-website", "Choose the booking platform", "site", "high", 3, "in_review"],
-  ["brand-and-website", "Write the About page", "site", "normal", 12],
-  ["brand-and-website", "Gather tour photos for the new site", "site", "normal", null, "done", "ben", 7],
+  ["brand-and-website", "Write the plan-your-visit page", "site", "normal", 12],
+  ["brand-and-website", "Gather approved photos for the new site", "site", "normal", null, "done", "ben", 7],
 ];
 
 export function demoData(today = todayNz()) {

@@ -232,6 +232,18 @@ sign-off.
   assistant into Online proper (signed-in, the organisation's real data, as the top-bar panel proposed
   in navigation §4). The demo's data module is then removed.
 
+## 2026-12-13: demo set up as Te Puia; Findable PDF import (owner request)
+
+- **Te Puia** is the demo organisation. Only its name and public description are real; people,
+  workspaces, objectives and tasks are generic, invented marketing work labelled "test data". Nothing
+  about its people, history, taonga or practices is invented; the assistant is told to refer cultural
+  content to the cultural advisor.
+- **Findable reports page:** import Findable's PDF reports (up to 3, 3 MB in total, because Vercel caps a
+  request at about 4.5 MB). They stay in the browser tab and are sent to Claude as PDF documents only to
+  answer questions; never stored. The page asks that only reports the business has agreed to are used.
+  Online reads Findable's output and doesn't redo its analysis; the PDF bridges until the Findable API
+  (spec 07 §4) exists.
+
 ## Open questions for the owner
 
 1. ~~`accounts-dev` correction~~: done 19 Nov (recreated).

@@ -7,9 +7,9 @@ import { env } from "@/server/env";
 export const metadata = { title: "Assistant · Online" };
 
 const SUGGESTIONS = [
-  "What content should we plan to fill summer departures?",
+  "What content should we plan to grow summer tour bookings?",
   "Draft a brief for the summer video with Reel Deal",
-  "How can we get to 150 five-star reviews faster?",
+  "Summarise the Findable report and suggest content actions",
   "What should I focus on this week, and why?",
 ];
 

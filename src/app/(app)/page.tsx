@@ -154,7 +154,7 @@ export default function Today() {
           </Section>
         </div>
       </div>
-      <p className="mt-16 text-xs text-muted">Team demo: Coastal Tours and every task and figure here are test data. Nothing you do is saved.</p>
+      <p className="mt-16 text-xs text-muted">Team demo: Te Puia&apos;s name is real; every task, objective and figure here is test data. Nothing you do is saved.</p>
     </>
   );
 }

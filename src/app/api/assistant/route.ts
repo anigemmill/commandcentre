@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { cookies, headers } from "next/headers";
 import { systemPrompt } from "@/lib/assistant/prompt";
-import { AssistantRequest, createRateLimiter } from "@/lib/assistant/request";
+import { AssistantRequest, createRateLimiter, type AssistantMessage, type AttachedReport } from "@/lib/assistant/request";
 import { gateMode, hasValidPreviewCookie, PREVIEW_COOKIE } from "@/lib/preview/gate";
 import { env } from "@/server/env";
 
@@ -17,6 +17,22 @@ export const maxDuration = 60;
 const MODEL = "claude-opus-5-5";
 const MAX_OUTPUT_TOKENS = 4096; // a chat reply; also caps the cost of one message
 const limit = createRateLimiter(30, 10 * 60 * 1000); // 30 messages per visitor per 10 minutes
+
+/**
+ * Attached Findable reports go in front of the first question as PDF documents, so Claude reads the
+ * text and the charts. They are re-sent with every question (nothing is stored), and the prompt cache
+ * keeps the repeat cost low within a conversation.
+ */
+function withReports(messages: AssistantMessage[], reports: AttachedReport[]): Anthropic.Beta.BetaMessageParam[] {
+  if (reports.length === 0) return messages;
+  const [first, ...rest] = messages;
+  const docs: Anthropic.Beta.BetaRequestDocumentBlock[] = reports.map((r) => ({
+    type: "document",
+    source: { type: "base64", media_type: "application/pdf", data: r.data },
+    title: `Findable report: ${r.name}`,
+  }));
+  return [{ role: "user", content: [...docs, { type: "text", text: first.content }] }, ...rest];
+}
 
 const json = (status: number, error: string, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json", ...extra } });
@@ -46,7 +62,7 @@ export async function POST(request: Request) {
     output_config: { effort: "low" }, // conversational replies: quick and concise
     cache_control: { type: "ephemeral" }, // the system prompt is identical for every request
     system: systemPrompt(),
-    messages: parsed.data.messages,
+    messages: withReports(parsed.data.messages, parsed.data.reports),
   });
 
   const encoder = new TextEncoder();
