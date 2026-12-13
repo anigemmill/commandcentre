@@ -16,12 +16,15 @@ const icons = {
   tasks: <><path d="m4 6 1.5 1.5L8 5" /><path d="M11 6.5h6" /><path d="m4 12.5 1.5 1.5L8 11.5" /><path d="M11 13h6" /></>,
   objectives: <><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="3.5" /><circle cx="10" cy="10" r=".75" fill="currentColor" /></>,
   workspaces: <><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="11" y="3" width="6" height="6" rx="1" /><rect x="3" y="11" width="6" height="6" rx="1" /><rect x="11" y="11" width="6" height="6" rx="1" /></>,
+  team: <><circle cx="7.5" cy="7" r="2.5" /><path d="M2.5 16c.4-2.8 2.4-4.5 5-4.5s4.6 1.7 5 4.5" /><circle cx="14" cy="7.5" r="2" /><path d="M13.5 11.6c2 .2 3.4 1.7 3.8 4.4" /></>,
+  brand: <><path d="M10 3a7 7 0 0 0 0 14c1.1 0 1.5-.8 1.5-1.5 0-.9-.6-1.2-.6-2s.6-1.5 1.6-1.5H14a3 3 0 0 0 3-3C17 5.8 13.9 3 10 3z" /><circle cx="6.5" cy="9.5" r=".9" fill="currentColor" /><circle cx="8.5" cy="6.3" r=".9" fill="currentColor" /><circle cx="12.3" cy="6.3" r=".9" fill="currentColor" /></>,
+  season: <><circle cx="10" cy="10" r="3.2" /><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" /></>,
   findable: <><path d="M11.5 3H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6.5z" /><path d="M11.5 3v3.5H15" /><circle cx="9.5" cy="11.5" r="2" /><path d="m11 13 1.5 1.5" /></>,
   assistant: <><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h0A1.5 1.5 0 0 1 4 11.5z" /><path d="M7.5 8.5h5" /></>,
 };
-function Icon({ name }: { name: keyof typeof icons }) {
+function Icon({ name, size = 18 }: { name: keyof typeof icons; size?: number }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
       {icons[name]}
     </svg>
   );
@@ -34,7 +37,7 @@ function NavLink({ href, active, children, nested }: { href: string; active: boo
       aria-current={active ? "page" : undefined}
       className={cx(
         "flex min-h-10 items-center gap-3 rounded-pill px-4 text-base transition-colors duration-(--oi-duration-fast)",
-        nested && "min-h-9 pl-11 text-sm",
+        nested && "min-h-9 pl-8 text-sm",
         active ? "bg-nav-selected font-medium text-on-nav-selected" : "text-muted hover:bg-bg hover:text-ink",
       )}
     >
@@ -49,6 +52,7 @@ function NavBody() {
     { href: "/", label: "Today", icon: "today" as const, active: path === "/" },
     { href: "/tasks", label: "Tasks", icon: "tasks" as const, active: path.startsWith("/tasks") },
     { href: "/objectives", label: "Objectives", icon: "objectives" as const, active: path.startsWith("/objectives") },
+    { href: "/team", label: "Team", icon: "team" as const, active: path.startsWith("/team") },
     { href: "/workspaces", label: "Workspaces", icon: "workspaces" as const, active: path === "/workspaces" },
   ];
   return (
@@ -68,6 +72,7 @@ function NavBody() {
           {workspaces.map((w) => (
             <li key={w.id}>
               <NavLink nested href={`/w/${w.id}`} active={path.startsWith(`/w/${w.id}`)}>
+                <Icon name={w.icon} size={16} />
                 <span className="truncate">{w.name}</span>
               </NavLink>
             </li>

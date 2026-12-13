@@ -1,4 +1,4 @@
-import { demoData, org, person, todayNz } from "@/lib/demo/data";
+import { demoData, org, person, team, todayNz } from "@/lib/demo/data";
 import { PRIORITY_LABEL, STATUS_LABEL } from "@/server/task-options";
 
 /*
@@ -28,7 +28,7 @@ export function systemPrompt(today = todayNz()): string {
     "",
     `Today is ${today} (New Zealand).`,
     "",
-    `Business: ${org.about}. Its name and that description are real; the workspaces, people, objectives and tasks below are test data. Workspaces: ${d.spaces.map((w) => w.name).join("; ")}. People: ${person.name} (owner), Ben Test (member).`,
+    `Business: ${org.about}. Its name and that description are real; the workspaces, people, objectives and tasks below are test data. Workspaces: ${d.spaces.map((w) => w.name).join("; ")}. Sales and marketing team: ${team.map((p) => `${p.name} (${p.role})`).join("; ")}. ${person.name} is the person using Online.`,
     "Te Puia is a Māori cultural institution: never invent facts about its people, history, taonga or practices; suggest checking such content with its cultural advisor.",
     "",
     "Objectives:",

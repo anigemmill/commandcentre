@@ -58,7 +58,7 @@ for (const scheme of ["light", "dark"]) {
   const c2 = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } });
   await c2.addCookies(cookies);
   const p2 = await c2.newPage();
-  for (const path of ["/", "/assistant", "/findable", "/tasks", "/objectives", "/w/summer-season", "/unlock"]) {
+  for (const path of ["/", "/assistant", "/findable", "/team", "/tasks", "/objectives", "/w/summer-season", "/unlock"]) {
     const r = await p2.goto(BASE + path);
     await p2.addScriptTag({ content: axeSource });
     const result = await p2.evaluate(async () => await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }));

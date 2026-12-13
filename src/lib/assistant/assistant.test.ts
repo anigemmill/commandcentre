@@ -66,7 +66,7 @@ describe("system prompt", () => {
     expect(p).toMatch(/cultural advisor/);
     expect(p).toMatch(/Reel Deal and search visibility in Findable/);
     expect(p).toMatch(/Confirm photographer for the summer content shoot \| Summer season \| To do \| priority Urgent \| due 2026-12-14/);
-    expect(p).toMatch(/Grow summer guided-tour bookings by 15% \(Summer season; target 2027-01-28; 1 of 5 linked tasks done\)/);
+    expect(p).toMatch(/Grow summer guided-tour bookings by 15% \(Summer season; target 2027-01-28; 1 of 9 linked tasks done\)/);
   });
 
   it("is the same for the same day (so it can be cached)", () => {
