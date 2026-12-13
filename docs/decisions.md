@@ -135,6 +135,25 @@ Full review: `docs/pilot-review.md`.
   Supabase project's Auth stays locked. Design: `outsideinprojects/docs/identity-architecture.md`;
   variables and secrets: `outsideinprojects/docs/environments.md`.
 
+## 2026-12-13: team preview with a working Strategy Assistant (owner request)
+
+- **Why:** the owner needs something to show the team. Built ahead of the milestone order, on purpose:
+  the Home dashboard and the Strategy Assistant, with an invented business ("Kaimai Hot Pools") and
+  figures labelled "sample data" on every screen. The other ten modules show what they will hold.
+  The sample data lives in one file (`src/lib/preview/sample.ts`) and is replaced as modules are built.
+- **Strategy Assistant is real:** Claude (Opus 5.5, low effort for quick replies, 4,096-token cap per
+  reply) with server-side refusal fallback (`fallbacks: "default"`), grounded in the sample business,
+  objectives, calendar and findings. It cannot take actions and says so; replies are labelled
+  "AI interpretation"; cultural content is referred to the business's cultural advisor.
+- **Access:** a shared team passcode (owner's choice). The cookie holds an HMAC of the passcode, never
+  the passcode; production without `PREVIEW_PASSCODE` stays locked. 30 assistant messages per visitor
+  per 10 minutes. Search engines are asked not to index it.
+- **Hosting:** Vercel, functions in Sydney (`vercel.json`). The database isn't used yet, so
+  `DATABASE_URL` is no longer required in production until a feature needs it.
+- **Bugs found by the browser check and fixed before release:** a crash on the assistant page (an
+  effect returned `scrollIntoView`'s promise), and phone-width horizontal scrolling caused by
+  visually hidden navigation hints escaping their scroll container.
+
 ## Open questions for the owner
 
 None open. Next decisions come with the first build milestone.

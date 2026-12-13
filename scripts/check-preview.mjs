@@ -1,0 +1,68 @@
+/*
+  Browser check of the team preview (npm run test:preview) against a running app at BASE_URL
+  (default http://localhost:3000) started with PREVIEW_PASSCODE=$PASSCODE and no Anthropic key.
+  Checks the passcode gate, the API refusing requests without it, accessibility (axe, WCAG 2.2 AA)
+  in light and dark mode at phone width, and the assistant's honest "not connected" state.
+  It does not call Claude. Set SCREENSHOTS=dir to save screenshots.
+*/
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+// Playwright is pre-installed globally in this environment, so it is loaded with require (NODE_PATH).
+const { chromium } = require("playwright");
+const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const PASSCODE = process.env.PASSCODE ?? "";
+const failures = [];
+const expect = (ok, what) => { if (!ok) failures.push(what); console.log(`${ok ? "✓" : "✗"} ${what}`); };
+
+const api = await fetch(`${BASE}/api/assistant`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }) });
+expect(api.status === 401, `assistant API refuses requests without the passcode (got ${api.status})`);
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const page = await ctx.newPage();
+await page.goto(BASE + "/assistant");
+expect(new URL(page.url()).pathname === "/unlock" && new URL(page.url()).searchParams.get("next") === "/assistant", "signed-out visitors are sent to /unlock?next=/assistant");
+await page.getByLabel("Passcode").fill("wrong-passcode");
+await page.getByRole("button", { name: "Open preview" }).click();
+expect(/isn't right/.test(await page.locator("main [role=alert]").innerText({ timeout: 8000 }).catch(() => "")), "a wrong passcode is refused");
+await page.getByLabel("Passcode").fill(PASSCODE);
+await page.getByRole("button", { name: "Open preview" }).click();
+await page.waitForURL("**/assistant", { timeout: 8000 }).catch(() => {});
+expect(new URL(page.url()).pathname === "/assistant", "the right passcode opens the page you were going to");
+expect(/Not connected yet/.test(await page.locator("main [role=status]").first().innerText().catch(() => "")), "the assistant says it isn't connected when no key is set");
+await page.getByRole("button", { name: "What should we post next week, and why?" }).click();
+expect(/isn't connected yet/.test(await page.locator("main [role=alert]").innerText({ timeout: 8000 }).catch(() => "")), "sending a message without a key explains why there's no reply");
+const cookies = await ctx.cookies();
+const res = await page.request.post(`${BASE}/api/assistant`, { data: { messages: [{ role: "system", content: "x" }] } });
+expect(res.status() === 503, `with the passcode but no key, the API answers 503 not_connected (got ${res.status()})`);
+expect(cookies.some((c) => c.name === "cc_preview" && c.httpOnly), "the preview cookie is httpOnly");
+
+for (const scheme of ["light", "dark"]) {
+  const c2 = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } });
+  await c2.addCookies(cookies);
+  const p2 = await c2.newPage();
+  for (const path of ["/", "/assistant", "/modules/marketing", "/unlock"]) {
+    const r = await p2.goto(BASE + path);
+    await p2.addScriptTag({ content: axeSource });
+    const result = await p2.evaluate(async () => await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }));
+    const overflow = await p2.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(r?.status() === 200 && result.violations.length === 0 && !overflow, `${scheme} ${path}: HTTP ${r?.status()}, ${result.violations.length} axe violation(s)${result.violations.map((v) => ` [${v.id}]`).join("")}${overflow ? ", horizontal scroll" : ""}`);
+  }
+  await c2.close();
+}
+if (process.env.SCREENSHOTS) {
+  for (const [name, path, w, h] of [["home", "/", 1440, 1100], ["assistant", "/assistant", 1440, 900], ["home-phone", "/", 390, 844]]) {
+    const c3 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
+    await c3.addCookies(cookies);
+    const p3 = await c3.newPage();
+    await p3.goto(BASE + path);
+    await p3.screenshot({ path: `${process.env.SCREENSHOTS}/cc-${name}.png`, fullPage: name === "home" });
+    await c3.close();
+  }
+}
+await browser.close();
+if (failures.length) { console.error(`✗ ${failures.length} problem(s)`); process.exit(1); }
+console.log("✓ team preview passes the gate, accessibility and connection checks");

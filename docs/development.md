@@ -48,6 +48,21 @@ Postgres 16 service, on every push and pull request.
 - New tables get **no** privileges for `anon` or `authenticated` by default (the foundation migration
   removes Supabase's broad defaults). Grant what a table needs explicitly.
 
+## Team preview
+
+The deployed preview (Home dashboard and Strategy Assistant on sample data) needs two settings in the
+hosting environment, never in the repository:
+
+| Variable | Purpose |
+|---|---|
+| `PREVIEW_PASSCODE` | Shared team passcode, at least 8 characters. Without it production stays locked |
+| `ANTHROPIC_API_KEY` | Claude for the Strategy Assistant (server only). Without it the assistant says it isn't connected |
+
+Locally, without `PREVIEW_PASSCODE`, the preview is open. `npm run test:preview` checks a running
+production build (`npm run build`, then `PREVIEW_PASSCODE=… npm start`): the passcode gate, the API
+refusing requests without it, accessibility in light and dark mode at phone width, and the assistant's
+"not connected" state. It never calls Claude.
+
 ## Not set up yet
 
 - Error monitoring (Sentry): needs an account and DSN; added when the app is first deployed.

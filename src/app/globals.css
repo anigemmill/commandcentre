@@ -1,20 +1,125 @@
 @import "tailwindcss";
 
-/* Placeholder theme until the design-system milestone. Colours are tokens, never raw hex in components. */
+/*
+  Command Centre theme (docs/specs/09-design-system.md). Brand colours are kept as the blueprint gives
+  them; text, edges and dark-mode actions use the contrast-validated working shades. Components use
+  these tokens, never raw hex. Light is the default; dark follows the device.
+*/
 :root {
-  --color-bg: #F4F1E9;
-  --color-text: #252B29;
-  --color-text-muted: #5C6460;
+  --brand-forest: #183c35;
+  --brand-ivory: #f4f1e9;
+  --brand-eucalyptus: #a6b5a2;
+
+  --color-bg: #f4f1e9;
+  --color-surface: #ffffff;
+  --color-raised: #fbfaf6;
+  --color-text: #252b29;
+  --color-text-muted: #5c6460;
+  --color-text-accent: #55695a;
+  --color-border: #d9d2c4; /* decorative dividers only */
+  --color-border-control: #8c8475;
+  --color-action: #183c35;
+  --color-action-hover: #234f46;
+  --color-on-action: #f4f1e9;
+  --color-accent-soft: #e3e9e0;
+  --color-focus: #183c35;
+  --color-success: #2f6b45;
+  --color-warning: #8a5a00;
+  --color-danger: #a33a2b;
+  --color-info: #2d5b7a;
+  --nav-bg: #183c35;
+  --nav-text: #dfe6dc;
+  --nav-hover: #234f46;
+  --nav-current-bg: #f4f1e9;
+  --nav-current-text: #183c35;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #141917;
-    --color-text: #EDE9DF;
-    --color-text-muted: #B4B9B1;
+    --color-surface: #1d2421;
+    --color-raised: #262e2b;
+    --color-text: #ede9df;
+    --color-text-muted: #b4b9b1;
+    --color-text-accent: #a6b5a2;
+    --color-border: #3a4440;
+    --color-border-control: #8c8475;
+    --color-action: #a6b5a2;
+    --color-action-hover: #b9c6b5;
+    --color-on-action: #141917;
+    --color-accent-soft: #26332d;
+    --color-focus: #a6b5a2;
+    --color-success: #9fd1ae;
+    --color-warning: #e6c07a;
+    --color-danger: #f0a493;
+    --color-info: #9ec3dd;
+    --nav-bg: #101513;
+    --nav-text: #dfe6dc;
+    --nav-hover: #1f2a26;
+    --nav-current-bg: #a6b5a2;
+    --nav-current-text: #141917;
   }
 }
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.field {
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 8px 12px;
+  font-size: 16px;
+}
+.btn-primary {
+  border-radius: 8px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  padding: 8px 16px;
+  font-weight: 500;
+}
+.btn-primary:hover {
+  background: var(--color-action-hover);
+}
+.btn-primary:disabled {
+  opacity: 0.7;
+}
+.btn-secondary {
+  border-radius: 8px;
+  border: 1px solid var(--color-border-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 6px 12px;
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
