@@ -105,14 +105,14 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
   return (
     <div className="panel flex min-h-[32rem] flex-col gap-4">
       {!connected && (
-        <p role="status" className="rounded-lg border border-[var(--color-warning)] px-3 py-2 text-sm text-[var(--color-warning)]">
+        <p role="status" className="rounded-lg border border-warning px-3 py-2 text-sm text-warning">
           Not connected yet: the assistant needs an Anthropic API key in the hosting settings. You can look around, but messages won&apos;t get a reply.
         </p>
       )}
       <div role="log" aria-live="polite" aria-label="Conversation" className="flex flex-1 flex-col gap-4">
         {messages.length === 0 ? (
           <div className="flex flex-col gap-3">
-            <p className="text-[var(--color-text-muted)]">Ask about upcoming content, campaigns or what the numbers suggest. Try one of these:</p>
+            <p className="text-muted">Ask about upcoming content, campaigns or what the numbers suggest. Try one of these:</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((s) => (
                 <button key={s} type="button" className="btn-secondary text-left text-sm" onClick={() => send(s)} disabled={busy}>
@@ -124,17 +124,17 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
         ) : (
           messages.map((m, i) =>
             m.role === "user" ? (
-              <div key={i} className="max-w-[85%] self-end rounded-2xl bg-[var(--color-accent-soft)] px-4 py-2">
+              <div key={i} className="max-w-[85%] self-end rounded-2xl bg-accent-soft px-4 py-2">
                 <span className="sr-only">You: </span>
                 {m.content}
               </div>
             ) : (
               <div key={i} className="flex max-w-[95%] flex-col gap-1">
-                <p className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
-                  <span className="font-semibold text-[var(--color-text)]">Strategy Assistant</span>
-                  <span className="rounded-full border border-[var(--color-border-control)] px-2 py-0.5 text-[var(--color-text-accent)]">AI interpretation</span>
+                <p className="flex items-center gap-2 text-xs text-muted">
+                  <span className="font-semibold text-ink">Strategy Assistant</span>
+                  <span className="rounded-full border border-control px-2 py-0.5 text-accent-ink">AI interpretation</span>
                 </p>
-                {m.content ? <Reply text={m.content} /> : <p className="text-[var(--color-text-muted)]">Thinking…</p>}
+                {m.content ? <Reply text={m.content} /> : <p className="text-muted">Thinking…</p>}
               </div>
             ),
           )
@@ -142,7 +142,7 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
         <div ref={end} />
       </div>
       {error && (
-        <p role="alert" className="text-sm text-[var(--color-danger)]">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -182,7 +182,7 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
           )}
         </div>
       </form>
-      <p className="text-xs text-[var(--color-text-muted)]">Replies are AI suggestions based on sample data. The assistant can&apos;t schedule, publish or change anything.</p>
+      <p className="text-xs text-muted">Replies are AI suggestions based on sample data. The assistant can&apos;t schedule, publish or change anything.</p>
     </div>
   );
 }

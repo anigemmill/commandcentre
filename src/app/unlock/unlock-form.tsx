@@ -32,7 +32,7 @@ export function UnlockForm({ next }: { next: string }) {
         className="field"
       />
       {state.error && (
-        <p id="passcode-error" role="alert" className="text-sm text-[var(--color-danger)]">
+        <p id="passcode-error" role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}

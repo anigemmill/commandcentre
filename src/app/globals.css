@@ -1,125 +1,141 @@
 @import "tailwindcss";
+@import "../../packages/foundation/tokens.css";
+@import "../../tokens/command-centre.css";
 
 /*
-  Command Centre theme (docs/specs/09-design-system.md). Brand colours are kept as the blueprint gives
-  them; text, edges and dark-mode actions use the contrast-validated working shades. Components use
-  these tokens, never raw hex. Light is the default; dark follows the device.
+  Semantic layer: Tailwind theme variables mapped onto the Command Centre theme (--cc-*), which
+  switches values between light and dark. Components use these utilities (bg-surface, text-ink,
+  text-muted, border-control, bg-action text-on-action, rounded-md …), never raw hex or brand
+  tokens. "inline" makes utilities emit var(--cc-*) directly, so a mode change re-themes them.
+  Reference: docs/design-system.md.
 */
-:root {
-  --brand-forest: #183c35;
-  --brand-ivory: #f4f1e9;
-  --brand-eucalyptus: #a6b5a2;
-
-  --color-bg: #f4f1e9;
-  --color-surface: #ffffff;
-  --color-raised: #fbfaf6;
-  --color-text: #252b29;
-  --color-text-muted: #5c6460;
-  --color-text-accent: #55695a;
-  --color-border: #d9d2c4; /* decorative dividers only */
-  --color-border-control: #8c8475;
-  --color-action: #183c35;
-  --color-action-hover: #234f46;
-  --color-on-action: #f4f1e9;
-  --color-accent-soft: #e3e9e0;
-  --color-focus: #183c35;
-  --color-success: #2f6b45;
-  --color-warning: #8a5a00;
-  --color-danger: #a33a2b;
-  --color-info: #2d5b7a;
-  --nav-bg: #183c35;
-  --nav-text: #dfe6dc;
-  --nav-hover: #234f46;
-  --nav-current-bg: #f4f1e9;
-  --nav-current-text: #183c35;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #141917;
-    --color-surface: #1d2421;
-    --color-raised: #262e2b;
-    --color-text: #ede9df;
-    --color-text-muted: #b4b9b1;
-    --color-text-accent: #a6b5a2;
-    --color-border: #3a4440;
-    --color-border-control: #8c8475;
-    --color-action: #a6b5a2;
-    --color-action-hover: #b9c6b5;
-    --color-on-action: #141917;
-    --color-accent-soft: #26332d;
-    --color-focus: #a6b5a2;
-    --color-success: #9fd1ae;
-    --color-warning: #e6c07a;
-    --color-danger: #f0a493;
-    --color-info: #9ec3dd;
-    --nav-bg: #101513;
-    --nav-text: #dfe6dc;
-    --nav-hover: #1f2a26;
-    --nav-current-bg: #a6b5a2;
-    --nav-current-text: #141917;
-  }
-}
-
 @theme inline {
-  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  --color-bg: var(--cc-bg);
+  --color-surface: var(--cc-surface);
+  --color-surface-muted: var(--cc-surface-muted);
+  --color-surface-raised: var(--cc-surface-raised);
+  --color-ink: var(--cc-text);
+  --color-muted: var(--cc-text-muted);
+  --color-accent-ink: var(--cc-text-accent);
+  --color-action: var(--cc-action);
+  --color-action-hover: var(--cc-action-hover);
+  --color-on-action: var(--cc-on-action);
+  --color-secondary: var(--cc-secondary);
+  --color-on-secondary: var(--cc-on-secondary);
+  --color-accent-soft: var(--cc-accent-soft);
+  --color-on-accent-soft: var(--cc-on-accent-soft);
+  --color-nav-selected: var(--cc-nav-selected);
+  --color-on-nav-selected: var(--cc-on-nav-selected);
+  --color-line: var(--cc-border);
+  --color-control: var(--cc-border-control);
+  --color-focus: var(--cc-focus);
+  --color-success: var(--cc-success);
+  --color-warning: var(--cc-warning);
+  --color-danger: var(--cc-danger);
+  --color-info: var(--cc-info);
+  --color-chart-1: var(--cc-chart-1);
+  --color-chart-2: var(--cc-chart-2);
+  --color-chart-3: var(--cc-chart-3);
+  --color-chart-4: var(--cc-chart-4);
+  --color-chart-5: var(--cc-chart-5);
+  --color-chart-6: var(--cc-chart-6);
+  --color-chart-target: var(--cc-chart-target);
+
+  --font-display: var(--cc-font-display);
+  --font-sans: var(--cc-font-body);
+  --font-mono: var(--cc-font-mono);
+
+  --radius-sm: var(--oi-radius-sm);
+  --radius-md: var(--oi-radius-md);
+  --radius-lg: var(--oi-radius-lg);
+
+  --shadow-1: var(--cc-elevation-1);
+  --shadow-2: var(--cc-elevation-2);
+  --shadow-3: var(--cc-elevation-3);
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
+  background: var(--cc-bg);
+  color: var(--cc-text);
+  font-family: var(--cc-font-body);
+  font-size: var(--oi-text-base);
+  line-height: var(--oi-leading-body);
 }
+
+h1,
+h2,
+h3 {
+  font-family: var(--cc-font-display);
+  font-weight: var(--oi-weight-semibold);
+  line-height: var(--oi-leading-heading);
+}
+
+/* One visible focus style for every focusable element (spec 09 §3). */
 :focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: var(--oi-focus-width) solid var(--cc-focus);
+  outline-offset: var(--oi-focus-offset);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+  Fonts: next/font serves the families under generated names and exposes them as CSS variables on
+  <html> (src/app/layout.tsx). Point the theme's font tokens at those variables, keeping the named
+  families as the fallback.
+*/
+:root {
+  --cc-font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --cc-font-body: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --cc-font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Shared component styles for the team preview, built only from --cc-* tokens. */
 .num {
-  font-family: var(--font-mono);
+  font-family: var(--cc-font-mono);
   font-variant-numeric: tabular-nums;
 }
 .panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--cc-surface);
+  border: 1px solid var(--cc-border);
   border-radius: 12px;
   padding: 16px;
 }
 .field {
   min-height: 44px;
   border-radius: 8px;
-  border: 1px solid var(--color-border-control);
-  background: var(--color-surface);
-  color: var(--color-text);
+  border: 1px solid var(--cc-border-control);
+  background: var(--cc-surface);
+  color: var(--cc-text);
   padding: 8px 12px;
   font-size: 16px;
 }
 .btn-primary {
   border-radius: 8px;
-  background: var(--color-action);
-  color: var(--color-on-action);
+  background: var(--cc-action);
+  color: var(--cc-on-action);
   padding: 8px 16px;
   font-weight: 500;
 }
 .btn-primary:hover {
-  background: var(--color-action-hover);
+  background: var(--cc-action-hover);
 }
 .btn-primary:disabled {
   opacity: 0.7;
 }
 .btn-secondary {
   border-radius: 8px;
-  border: 1px solid var(--color-border-control);
-  background: var(--color-surface);
-  color: var(--color-text);
+  border: 1px solid var(--cc-border-control);
+  background: var(--cc-surface);
+  color: var(--cc-text);
   padding: 6px 12px;
   font-weight: 500;
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
 }

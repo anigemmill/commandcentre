@@ -18,10 +18,10 @@ export default function HomePage() {
               <div key={o.title} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-sm">
                 <span>{o.title}</span>
                 <span className="num">{o.progress}%</span>
-                <div className="col-span-2 h-2 overflow-hidden rounded bg-[var(--color-accent-soft)]" role="progressbar" aria-label={o.title} aria-valuenow={o.progress} aria-valuemin={0} aria-valuemax={100}>
-                  <div className={`h-full rounded ${o.onTrack ? "bg-[var(--color-action)]" : "bg-[var(--color-warning)]"}`} style={{ width: `${o.progress}%` }} />
+                <div className="col-span-2 h-2 overflow-hidden rounded bg-accent-soft" role="progressbar" aria-label={o.title} aria-valuenow={o.progress} aria-valuemin={0} aria-valuemax={100}>
+                  <div className={`h-full rounded ${o.onTrack ? "bg-action" : "bg-warning"}`} style={{ width: `${o.progress}%` }} />
                 </div>
-                <span className={`text-xs ${o.onTrack ? "text-[var(--color-success)]" : "text-[var(--color-warning)]"}`}>
+                <span className={`text-xs ${o.onTrack ? "text-success" : "text-warning"}`}>
                   {o.onTrack ? "✓ On track" : "⚠ Behind pace"} · due {o.due}
                 </span>
               </div>
@@ -32,19 +32,19 @@ export default function HomePage() {
               <h2 id="cal-heading" className="font-display text-base font-semibold">
                 Upcoming content
               </h2>
-              <Link href="/assistant" className="text-sm text-[var(--color-text-accent)] underline underline-offset-4">
+              <Link href="/assistant" className="text-sm text-accent-ink underline underline-offset-4">
                 Discuss with the Strategy Assistant
               </Link>
             </div>
-            <ul className="flex flex-col divide-y divide-[var(--color-border)]">
+            <ul className="flex flex-col divide-y divide-line">
               {contentCalendar.map((c) => (
                 <li key={c.title} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-2 text-sm">
-                  <span className="num text-[var(--color-text-muted)]">{c.date}</span>
+                  <span className="num text-muted">{c.date}</span>
                   <span>
                     <Link href={`/assistant?about=${encodeURIComponent(c.title)}`} className="hover:underline">
                       {c.title}
                     </Link>
-                    <span className="block text-xs text-[var(--color-text-muted)]">
+                    <span className="block text-xs text-muted">
                       {c.channel} · {c.status}
                     </span>
                   </span>
@@ -54,7 +54,7 @@ export default function HomePage() {
           </section>
         </div>
       </div>
-      <p className="text-xs text-[var(--color-text-muted)]">Kaimai Hot Pools and every figure on this page are invented for the preview.</p>
+      <p className="text-xs text-muted">Kaimai Hot Pools and every figure on this page are invented for the preview.</p>
     </div>
   );
 }
