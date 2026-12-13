@@ -98,6 +98,11 @@ does not write directly, regardless of the user's own permissions.
 
 ## 8. Phase 2 agent set (first release)
 
+> **Superseded 13 Dec 2026:** the owner confirmed a seven-agent workforce (Chief of Staff, Intelligence
+> and Research, Performance and Revenue, Discoverability and Search, Content and Creative, Visitor and
+> Customer, Results and Learning). See `docs/decisions.md` and
+> `docs/product/seven-agent-workforce-assessment.md`. The list below is kept for history.
+
 Chief of Staff, Business Strategy, Marketing Performance, Content Strategy, Competitor Intelligence,
 Project Management, Reporting. Others from §9 follow as templates once these prove useful, judged by
 recommendation acceptance rate and run success rate.

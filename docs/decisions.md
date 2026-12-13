@@ -260,6 +260,33 @@ sign-off.
   Brand-level permissions (blueprint "workspace and brand permissions") come later. The switcher
   then filters what the person is allowed to see.
 
+## 2026-12-13: the seven-agent AI workforce (owner decision)
+
+- **Source of truth for the AI workforce:**
+  1. Chief of Staff (coordination)
+  2. Intelligence and Research
+  3. Performance and Revenue
+  4. Discoverability and Search
+  5. Content and Creative
+  6. Visitor and Customer
+  7. Results and Learning
+
+  These replace the agent set in spec 08 §8; the generic blueprint §9 roles they cover are absorbed as
+  responsibilities.
+- **Daily cycle:** data collection at 4am New Zealand time from GA4 and Search Console, bookings and sales,
+  Meta and Google Ads, reviews and Yonder, Findable, and public web and trends. Agents 02–06 then run, and
+  the Chief of Staff produces one intelligence brief per brand (Te Puia, Waimangu Volcanic Valley,
+  Āhua Gallery, NZMACI) plus a group view.
+- **Weekly cycle:** every Friday, Results and Learning compares expected and actual outcomes, records
+  durable learning, updates agent knowledge and feeds back to the Chief of Staff.
+- **Revenue evidence:** platform-attributed advertising results are never presented as verified bookings
+  or revenue.
+- **Approval:** the Chief of Staff ranks recommendations and does not decide. Brand owners, business owners
+  and cultural authority keep approval. Cultural authority is a separate approval that management approval
+  never replaces.
+- **Assessment:** `docs/product/seven-agent-workforce-assessment.md`. It is awaiting owner answers (its
+  §11) before implementation.
+
 ## Open questions for the owner
 
 1. ~~`accounts-dev` correction~~: done 19 Nov (recreated).
