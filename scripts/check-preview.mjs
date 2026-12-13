@@ -26,14 +26,14 @@ const page = await ctx.newPage();
 await page.goto(BASE + "/assistant");
 expect(new URL(page.url()).pathname === "/unlock" && new URL(page.url()).searchParams.get("next") === "/assistant", "signed-out visitors are sent to /unlock?next=/assistant");
 await page.getByLabel("Passcode").fill("wrong-passcode");
-await page.getByRole("button", { name: "Open preview" }).click();
+await page.getByRole("button", { name: "Open demo" }).click();
 expect(/isn't right/.test(await page.locator("main [role=alert]").innerText({ timeout: 8000 }).catch(() => "")), "a wrong passcode is refused");
 await page.getByLabel("Passcode").fill(PASSCODE);
-await page.getByRole("button", { name: "Open preview" }).click();
+await page.getByRole("button", { name: "Open demo" }).click();
 await page.waitForURL("**/assistant", { timeout: 8000 }).catch(() => {});
 expect(new URL(page.url()).pathname === "/assistant", "the right passcode opens the page you were going to");
 expect(/Not connected yet/.test(await page.locator("main [role=status]").first().innerText().catch(() => "")), "the assistant says it isn't connected when no key is set");
-await page.getByRole("button", { name: "What should we post next week, and why?" }).click();
+await page.getByRole("button", { name: "What should I focus on this week, and why?" }).click();
 expect(/isn't connected yet/.test(await page.locator("main [role=alert]").innerText({ timeout: 8000 }).catch(() => "")), "sending a message without a key explains why there's no reply");
 const cookies = await ctx.cookies();
 const res = await page.request.post(`${BASE}/api/assistant`, { data: { messages: [{ role: "system", content: "x" }] } });
@@ -44,7 +44,7 @@ for (const scheme of ["light", "dark"]) {
   const c2 = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } });
   await c2.addCookies(cookies);
   const p2 = await c2.newPage();
-  for (const path of ["/", "/assistant", "/modules/marketing", "/unlock"]) {
+  for (const path of ["/", "/assistant", "/tasks", "/objectives", "/w/summer-season", "/unlock"]) {
     const r = await p2.goto(BASE + path);
     await p2.addScriptTag({ content: axeSource });
     const result = await p2.evaluate(async () => await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }));

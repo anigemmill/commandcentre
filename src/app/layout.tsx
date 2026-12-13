@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
+import { Instrument_Serif, Inter_Tight } from "next/font/google";
 import "./globals.css";
 
-const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", weight: ["500", "600", "700"] });
-const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+/* Outside In typefaces (brand guidelines §04), self-hosted at build time: no requests to Google at runtime. */
+const sans = Inter_Tight({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--cc-face-sans", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--cc-face-serif", display: "swap" });
 
-// Pages depend on the preview passcode and request data, so nothing is prerendered at build time.
+// Pages depend on the demo passcode and today's date, so nothing is prerendered at build time.
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Command Centre",
+  title: "Online · The Outside In",
   description: "AI-powered business growth and marketing operating system.",
-  robots: { index: false, follow: false }, // team preview: keep it out of search engines
+  robots: { index: false, follow: false }, // team demo: keep it out of search engines
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-NZ" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body>{children}</body>
+    <html lang="en-NZ" className={`${sans.variable} ${serif.variable}`}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

@@ -1,60 +1,160 @@
 import Link from "next/link";
-import { PerformanceOverview } from "@/components/home/performance";
-import { Recommendations } from "@/components/home/recommendations";
-import { contentCalendar, objectives } from "@/lib/preview/sample";
+import { ButtonLink, DueLabel, formatDate, PriorityLabel, Progress, relativeDay, Section, TaskStatusIndicator, TextLink } from "@/components/ui";
+import { demoData, HOME_TIMEZONE, org, person } from "@/lib/demo/data";
 
-export default function HomePage() {
+export const metadata = { title: "Today · Online" };
+
+/* Online's Today dashboard (claude/cc-mvp src/app/orgs/[orgId]/page.tsx) on the demo's test data. */
+function greeting(now: Date) {
+  const hour = Number(new Intl.DateTimeFormat("en-NZ", { hour: "numeric", hourCycle: "h23", timeZone: HOME_TIMEZONE }).format(now));
+  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+}
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const ago = (hours: number) => (hours < 1 ? "just now" : hours < 24 ? `${hours} hour${hours === 1 ? "" : "s"} ago` : `${Math.floor(hours / 24)} day${hours < 48 ? "" : "s"} ago`);
+
+export default function Today() {
+  const now = new Date();
+  const d = demoData();
+  const { counts } = d;
+  const first = person.name.split(" ")[0];
+  const summary =
+    [
+      counts.due_today ? `${plural(counts.due_today, "thing")} due today` : "nothing due today",
+      counts.overdue ? `${counts.overdue} overdue` : null,
+      counts.blocked ? `${counts.blocked} blocked` : null,
+    ]
+      .filter(Boolean)
+      .join(", ")
+      .replace(/^./, (c) => c.toUpperCase()) + `. ${plural(counts.done_week, "task")} completed this week.`;
+  const pulse = [
+    { label: "Due today", value: counts.due_today, href: "/tasks?view=today" },
+    { label: "Overdue", value: counts.overdue, href: "/tasks?view=overdue", alert: counts.overdue > 0 },
+    { label: "Blocked", value: counts.blocked, href: "/tasks?view=blocked", alert: counts.blocked > 0 },
+    { label: "Open", value: counts.open, href: "/tasks" },
+    { label: "Done this week", value: counts.done_week, href: "/tasks?view=done" },
+  ];
+
   return (
-    <div className="flex flex-col gap-6">
-      <PerformanceOverview />
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <Recommendations />
-        <div className="flex flex-col gap-6">
-          <section aria-labelledby="obj-heading" className="panel flex flex-col gap-4">
-            <h2 id="obj-heading" className="font-display text-base font-semibold">
-              Objectives
-            </h2>
-            {objectives.map((o) => (
-              <div key={o.title} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-sm">
-                <span>{o.title}</span>
-                <span className="num">{o.progress}%</span>
-                <div className="col-span-2 h-2 overflow-hidden rounded bg-accent-soft" role="progressbar" aria-label={o.title} aria-valuenow={o.progress} aria-valuemin={0} aria-valuemax={100}>
-                  <div className={`h-full rounded ${o.onTrack ? "bg-action" : "bg-warning"}`} style={{ width: `${o.progress}%` }} />
-                </div>
-                <span className={`text-xs ${o.onTrack ? "text-success" : "text-warning"}`}>
-                  {o.onTrack ? "✓ On track" : "⚠ Behind pace"} · due {o.due}
-                </span>
-              </div>
-            ))}
-          </section>
-          <section aria-labelledby="cal-heading" className="panel flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="cal-heading" className="font-display text-base font-semibold">
-                Upcoming content
-              </h2>
-              <Link href="/assistant" className="text-sm text-accent-ink underline underline-offset-4">
-                Discuss with the Strategy Assistant
-              </Link>
-            </div>
-            <ul className="flex flex-col divide-y divide-line">
-              {contentCalendar.map((c) => (
-                <li key={c.title} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-2 text-sm">
-                  <span className="num text-muted">{c.date}</span>
-                  <span>
-                    <Link href={`/assistant?about=${encodeURIComponent(c.title)}`} className="hover:underline">
-                      {c.title}
-                    </Link>
-                    <span className="block text-xs text-muted">
-                      {c.channel} · {c.status}
-                    </span>
+    <>
+      <section aria-labelledby="greeting" className="mb-16 bg-brand text-on-brand">
+        <div className="px-6 pb-8 pt-7 md:px-10 md:pt-9">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 label text-on-brand">
+            <span>[ {formatDate(d.today, { weekday: "long", day: "numeric", month: "long" })} ]</span>
+            <span>[ {org.name} ]</span>
+          </div>
+          <h1 id="greeting" className="mt-10 font-display text-[2.75rem] font-medium leading-[1.0] tracking-[-0.045em] text-highlight md:text-[4.5rem]">
+            {greeting(now)}, <em className="moment">{first}.</em>
+          </h1>
+          <p className="mt-5 max-w-[60ch] text-md text-on-brand">{summary}</p>
+        </div>
+        <nav aria-label="At a glance" className="border-t border-brand-line">
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+            {pulse.map((item) => (
+              <li key={item.label} className="border-b border-brand-line sm:border-r last:border-r-0">
+                <Link href={item.href} className="group block px-6 py-6 md:px-10 lg:px-8">
+                  <span className="flex items-start gap-1 font-display text-[2.75rem] font-medium leading-none tracking-[-0.045em] tabular-nums text-highlight md:text-[3.5rem]">
+                    {item.value}
+                    {item.alert && <span className="mt-1 text-xs tracking-normal text-on-brand" aria-label="needs attention">●</span>}
                   </span>
+                  <span className="mt-3 block label text-on-brand group-hover:underline">{item.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
+
+      <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="flex flex-col gap-14 lg:col-span-7">
+          <Section label="Focus" index={1} action={<TextLink href="/tasks">All tasks</TextLink>}>
+            <ol className="mt-1 divide-y divide-line bg-surface-muted px-6">
+              {d.focus.map((t) => (
+                <li key={t.id} className="flex items-start gap-4 py-4">
+                  <span className="pt-1"><TaskStatusIndicator status={t.status} hideLabel /></span>
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/w/${t.workspace_id}`} className="font-medium text-ink hover:underline">{t.title}</Link>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                      <span>{t.workspace_name}</span>
+                      <PriorityLabel priority={t.priority} />
+                      {t.status === "blocked" && <span className="text-danger">Blocked</span>}
+                    </p>
+                  </div>
+                  <DueLabel date={t.due_date} today={d.today} />
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section label="Objectives" index={2} action={<TextLink href="/objectives">All objectives</TextLink>}>
+            <ul className="divide-y divide-line">
+              {d.objectives.map((g) => (
+                <li key={g.id} className="grid gap-3 py-5 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-8">
+                  <div className="min-w-0">
+                    <p className="font-display text-xl font-medium leading-snug tracking-[-0.025em]">{g.title}</p>
+                    <p className="mt-1 text-sm text-muted">
+                      {g.workspace_name} · by {formatDate(g.target_date, { day: "numeric", month: "short", year: "numeric" })}
+                    </p>
+                  </div>
+                  <Progress done={g.tasks_done} total={g.tasks_total} label={`Progress on ${g.title}`} />
                 </li>
               ))}
             </ul>
-          </section>
+          </Section>
+
+          <Section label="Assistant" index={3}>
+            <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-[48ch] text-muted">Talk through upcoming content and campaigns with an AI assistant that knows your objectives and tasks.</p>
+              <ButtonLink variant="primary" href="/assistant">Open the assistant</ButtonLink>
+            </div>
+          </Section>
+        </div>
+
+        <div className="flex flex-col gap-14 lg:col-span-5">
+          <Section label="Coming up" index={4}>
+            <ul>
+              {d.upcoming.map((u) => (
+                <li key={u.id} className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-line py-3.5 last:border-0">
+                  <time dateTime={u.due_date!} className="text-xs uppercase tabular-nums leading-6 text-muted">
+                    {relativeDay(u.due_date!, d.today).length <= 9 ? relativeDay(u.due_date!, d.today) : formatDate(u.due_date!, { day: "numeric", month: "short" })}
+                  </time>
+                  <div className="min-w-0">
+                    <p className="truncate text-base text-ink">{u.title}</p>
+                    <p className="text-sm text-muted">{u.workspace_name}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section label="Workspaces" index={5} action={<TextLink href="/workspaces">All workspaces</TextLink>}>
+            <ul>
+              {d.spaces.map((w) => (
+                <li key={w.id} className="border-b border-line last:border-0">
+                  <Link href={`/w/${w.id}`} className="group flex items-baseline justify-between gap-4 py-3.5">
+                    <span className="font-medium text-ink group-hover:underline">{w.name}</span>
+                    <span className="shrink-0 text-sm text-muted">
+                      {plural(w.open_tasks, "open task")}
+                      {w.active_objectives > 0 && ` · ${plural(w.active_objectives, "objective")}`}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section label="Activity" index={6}>
+            <ul className="flex flex-col gap-4 pt-2">
+              {d.activity.map((a) => (
+                <li key={a.title} className="text-sm leading-relaxed">
+                  <span className="text-ink">{a.actor}</span> <span className="text-muted">{a.verb}</span> <span className="text-ink">{a.title}</span>
+                  <span className="block text-xs text-muted">{ago(a.hours_ago)} · {a.workspace_name}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
         </div>
       </div>
-      <p className="text-xs text-muted">Kaimai Hot Pools and every figure on this page are invented for the preview.</p>
-    </div>
+      <p className="mt-16 text-xs text-muted">Team demo: Coastal Tours and every task and figure here are test data. Nothing you do is saved.</p>
+    </>
   );
 }

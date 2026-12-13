@@ -39,16 +39,18 @@ describe("rate limiter", () => {
 });
 
 describe("system prompt", () => {
-  it("says the data is sample data and forbids claiming actions", () => {
-    const p = systemPrompt();
-    expect(p).toMatch(/sample data/i);
+  it("says the data is test data, forbids claiming actions and keeps product boundaries", () => {
+    const p = systemPrompt("2026-12-14");
+    expect(p).toMatch(/test data/i);
     expect(p).toMatch(/Never claim something has been done/);
     expect(p).toMatch(/cultural advisor/);
-    expect(p).toMatch(/Five things to do in Rotorua when it rains/);
+    expect(p).toMatch(/Reel Deal and search visibility in Findable/);
+    expect(p).toMatch(/Confirm photographer for the Abel Tasman shoot \| Summer season \| To do \| priority Urgent \| due 2026-12-14/);
+    expect(p).toMatch(/Fill 80% of summer departures \(Summer season; target 2027-01-28; 1 of 5 linked tasks done\)/);
   });
 
-  it("is stable between calls (so it can be cached)", () => {
-    expect(systemPrompt()).toBe(systemPrompt());
+  it("is the same for the same day (so it can be cached)", () => {
+    expect(systemPrompt("2026-12-14")).toBe(systemPrompt("2026-12-14"));
   });
 });
 

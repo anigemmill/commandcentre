@@ -1,47 +1,52 @@
-import type { Metadata } from "next";
+import Link from "next/link";
 import { AssistantChat } from "@/components/assistant/chat";
-import { contentCalendar } from "@/lib/preview/sample";
+import { DueLabel, PageHeader, Section } from "@/components/ui";
+import { demoData } from "@/lib/demo/data";
 import { env } from "@/server/env";
 
-export const metadata: Metadata = { title: "Strategy Assistant · Command Centre" };
+export const metadata = { title: "Assistant · Online" };
 
 const SUGGESTIONS = [
-  "What should we post next week, and why?",
-  "Plan content for the winter midweek offer",
-  "Give me three Reel ideas for rainy days",
-  "Which upcoming item matters most for our AI visibility goal?",
+  "What content should we plan to fill summer departures?",
+  "Draft a brief for the summer video with Reel Deal",
+  "How can we get to 150 five-star reviews faster?",
+  "What should I focus on this week, and why?",
 ];
 
 export default async function AssistantPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const about = (await searchParams).about;
-  const item = contentCalendar.find((c) => c.title === about);
-  const initialDraft = item ? `Let's talk about "${item.title}" (${item.channel}, ${item.date}). How could we make it stronger?` : "";
+  const d = demoData();
+  const item = d.tasks.find((t) => t.id === about);
+  const initialDraft = item ? `Let's talk about "${item.title}". What would make it work harder for our objectives?` : "";
+  const upcoming = d.tasks.filter((t) => t.status !== "done" && t.due_date).sort((a, b) => a.due_date!.localeCompare(b.due_date!)).slice(0, 7);
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Strategy Assistant</h1>
-        <p className="mt-1 max-w-prose text-muted">Talk through upcoming content and campaigns. It knows the business profile, objectives, calendar and recent findings.</p>
+    <>
+      <PageHeader
+        eyebrow="Strategy Assistant"
+        title={<>Talk it <em className="moment">through.</em></>}
+        description="Plan upcoming content and campaigns with an assistant that knows your objectives, tasks and workspaces."
+      />
+      <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-8">
+          <AssistantChat key={item?.id ?? "new"} connected={Boolean(env().ANTHROPIC_API_KEY)} suggestions={SUGGESTIONS} initialDraft={initialDraft} />
+        </div>
+        <div className="lg:col-span-4">
+          <Section label="Coming up">
+            <ul>
+              {upcoming.map((t) => (
+                <li key={t.id} className="border-b border-line py-3.5 last:border-0">
+                  <Link href={`/assistant?about=${t.id}`} className="group block">
+                    <DueLabel date={t.due_date} today={d.today} />
+                    <p className="mt-0.5 text-base text-ink group-hover:underline">{t.title}</p>
+                    <p className="text-sm text-muted">{t.workspace_name}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="pt-3 text-xs text-muted">Choose an item to discuss it. Test data.</p>
+          </Section>
+        </div>
       </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <AssistantChat connected={Boolean(env().ANTHROPIC_API_KEY)} suggestions={SUGGESTIONS} initialDraft={initialDraft} />
-        <aside aria-labelledby="upcoming" className="panel h-fit">
-          <h2 id="upcoming" className="font-display text-base font-semibold">
-            Upcoming content
-          </h2>
-          <ul className="mt-2 flex flex-col divide-y divide-line text-sm">
-            {contentCalendar.map((c) => (
-              <li key={c.title} className="py-2">
-                <span className="num block text-xs text-muted">
-                  {c.date} · {c.channel}
-                </span>
-                {c.title}
-                <span className="block text-xs text-muted">{c.status}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-xs text-muted">Sample calendar.</p>
-        </aside>
-      </div>
-    </div>
+    </>
   );
 }

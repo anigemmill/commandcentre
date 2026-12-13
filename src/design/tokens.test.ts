@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { buildTheme, CONTRAST_RULES, DEFAULT_BRAND } from "./theme";
 
 /*
   Automated contrast check of the Command Centre theme (docs/specs/12 §2, "Contrast" row).
@@ -45,29 +46,10 @@ function contrast(a: string, b: string): number {
 }
 
 // Brand and typeface tokens are not mode-dependent, so dark mode does not redefine them.
-const BRAND = new Set(["--cc-forest", "--cc-ivory", "--cc-eucalyptus", "--cc-charcoal", "--cc-stone", "--cc-sage", "--cc-font-display", "--cc-font-body", "--cc-font-mono"]);
+const BRAND = new Set(["--cc-font-display", "--cc-font-body", "--cc-font-serif", "--cc-font-mono"]);
 
-const TEXT = 4.5;
-const NON_TEXT = 3;
-const backgrounds = ["--cc-bg", "--cc-surface", "--cc-surface-muted", "--cc-surface-raised"];
-const pairs: [string, string[], number][] = [
-  ["--cc-text", backgrounds, TEXT],
-  ["--cc-text-muted", ["--cc-bg", "--cc-surface"], TEXT],
-  ["--cc-text-accent", ["--cc-bg", "--cc-surface"], TEXT],
-  ["--cc-action", ["--cc-bg", "--cc-surface"], TEXT], // links use the action colour
-  ["--cc-on-action", ["--cc-action", "--cc-action-hover"], TEXT],
-  ["--cc-on-secondary", ["--cc-secondary"], TEXT],
-  ["--cc-on-accent-soft", ["--cc-accent-soft"], TEXT],
-  ["--cc-on-nav-selected", ["--cc-nav-selected"], TEXT],
-  ["--cc-success", ["--cc-bg", "--cc-surface"], TEXT],
-  ["--cc-warning", ["--cc-bg", "--cc-surface"], TEXT],
-  ["--cc-danger", ["--cc-bg", "--cc-surface"], TEXT],
-  ["--cc-info", ["--cc-bg", "--cc-surface"], TEXT],
-  ["--cc-border-control", ["--cc-bg", "--cc-surface"], NON_TEXT],
-  ["--cc-focus", ["--cc-bg", "--cc-surface"], NON_TEXT],
-  ...[1, 2, 3, 4, 5, 6].map((n): [string, string[], number] => [`--cc-chart-${n}`, ["--cc-bg", "--cc-surface"], NON_TEXT]),
-  ["--cc-chart-target", ["--cc-bg", "--cc-surface"], NON_TEXT],
-];
+// The same rules the theme engine guarantees for every business (src/design/theme.ts).
+const pairs = CONTRAST_RULES;
 
 describe("Command Centre theme tokens", () => {
   it("reproduces the ratios published in spec 09", () => {
@@ -96,6 +78,13 @@ describe("Command Centre theme tokens", () => {
     for (const name of ["--cc-text", "--cc-text-muted", "--cc-text-accent"]) {
       expect(["#718777", "#a6b5a2", "#d9d2c4"]).not.toContain(resolve(light, name).toLowerCase());
     }
+  });
+
+  it("is exactly the theme engine's default palette (regenerate with npm run build:theme)", () => {
+    const { light: L, dark: D } = buildTheme(DEFAULT_BRAND);
+    const strip = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).filter(([k]) => !BRAND.has(k) && k !== "color-scheme"));
+    expect(strip(light)).toEqual(L);
+    expect(strip(declarations(classDark))).toEqual(D);
   });
 
   it("defines dark mode identically for the device setting and the explicit choice", () => {

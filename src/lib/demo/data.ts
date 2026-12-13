@@ -1,0 +1,112 @@
+/*
+  TEST DATA for the team demo of Online. The same test organisation, people, workspaces, objectives
+  and tasks as Online's development seed (claude/cc-mvp scripts/dev-seed.ts), with dates relative to
+  today in New Zealand, so the demo always looks current. Nothing here is saved or real; every screen
+  says so. Replaced by the real app (and its database) once Online is deployed.
+*/
+import type { ObjectiveStatus, TaskPriority, TaskStatus } from "@/server/task-options";
+
+export const HOME_TIMEZONE = "Pacific/Auckland";
+
+export const org = { id: "coastal-tours", name: "Test Org: Coastal Tours", role: "Owner" };
+export const person = { name: "Aroha Test", email: "aroha@example.test" };
+const people = { aroha: "Aroha Test", ben: "Ben Test" };
+
+export type Workspace = { id: string; name: string };
+export const workspaces: Workspace[] = [
+  { id: "brand-and-website", name: "Brand and website" },
+  { id: "summer-season", name: "Summer season" },
+];
+
+/** Today's date in New Zealand as YYYY-MM-DD. */
+export function todayNz(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: HOME_TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export type Objective = { id: string; title: string; workspace_id: string; workspace_name: string; target_date: string; owner_name: string; status: ObjectiveStatus; tasks_done: number; tasks_total: number };
+export type Task = { id: string; title: string; workspace_id: string; workspace_name: string; objective_id: string | null; objective_title: string | null; priority: TaskPriority; due_date: string | null; status: TaskStatus; owner_name: string; description: null; completed_hours_ago?: number };
+
+const ws = (id: string) => workspaces.find((w) => w.id === id)!.name;
+
+const OBJECTIVES = [
+  { id: "fill", title: "Fill 80% of summer departures", workspace_id: "summer-season", target: 45 },
+  { id: "reviews", title: "Reach 150 five-star reviews", workspace_id: "summer-season", target: 70 },
+  { id: "site", title: "Relaunch the bookings website", workspace_id: "brand-and-website", target: 28 },
+] as const;
+
+type Seed = [workspace: string, title: string, objective: string | null, priority: TaskPriority, due: number | null, status?: TaskStatus, owner?: keyof typeof people, completedHoursAgo?: number];
+const TASKS: Seed[] = [
+  ["summer-season", "Confirm photographer for the Abel Tasman shoot", "fill", "urgent", 0],
+  ["summer-season", "Send early-bird offer to past guests", "fill", "high", 0, "in_progress"],
+  ["summer-season", "Update departure calendar for January", "fill", "normal", -2],
+  ["summer-season", "Reply to this week's reviews", "reviews", "normal", 2, "todo", "ben"],
+  ["summer-season", "Set up review request after each tour", "reviews", "high", 6, "blocked", "ben"],
+  ["summer-season", "Brief the summer video with Reel Deal", "fill", "normal", 9],
+  ["summer-season", "Print new brochures", null, "low", 15],
+  ["summer-season", "Draft summer itinerary copy", "fill", "normal", null, "done", "aroha", 23],
+  ["summer-season", "Collect guest photo permissions", "reviews", "normal", null, "done", "ben", 13],
+  ["brand-and-website", "Choose the booking platform", "site", "high", 3, "in_review"],
+  ["brand-and-website", "Write the About page", "site", "normal", 12],
+  ["brand-and-website", "Gather tour photos for the new site", "site", "normal", null, "done", "ben", 7],
+];
+
+export function demoData(today = todayNz()) {
+  const tasks: Task[] = TASKS.map(([w, title, o, priority, due, status = "todo", owner = "aroha", hours], i) => ({
+    id: `t${i + 1}`,
+    title,
+    workspace_id: w,
+    workspace_name: ws(w),
+    objective_id: o,
+    objective_title: o ? OBJECTIVES.find((x) => x.id === o)!.title : null,
+    priority,
+    due_date: due === null ? null : addDays(today, due),
+    status,
+    owner_name: people[owner],
+    description: null,
+    completed_hours_ago: hours,
+  }));
+  const objectives: Objective[] = OBJECTIVES.map((o) => {
+    const linked = tasks.filter((t) => t.objective_id === o.id);
+    return {
+      id: o.id,
+      title: o.title,
+      workspace_id: o.workspace_id,
+      workspace_name: ws(o.workspace_id),
+      target_date: addDays(today, o.target),
+      owner_name: people.aroha,
+      status: "active",
+      tasks_done: linked.filter((t) => t.status === "done").length,
+      tasks_total: linked.length,
+    };
+  });
+  const open = tasks.filter((t) => t.status !== "done");
+  const counts = {
+    due_today: open.filter((t) => t.due_date === today).length,
+    overdue: open.filter((t) => t.due_date !== null && t.due_date < today).length,
+    blocked: open.filter((t) => t.status === "blocked").length,
+    open: open.length,
+    done_week: tasks.filter((t) => t.status === "done").length,
+  };
+  const priorityRank: Record<TaskPriority, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
+  const focus = open
+    .filter((t) => t.status === "blocked" || t.priority === "urgent" || (t.due_date !== null && t.due_date <= addDays(today, 3)))
+    .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || priorityRank[a.priority] - priorityRank[b.priority]);
+  const upcoming = open
+    .filter((t) => t.due_date !== null && t.due_date > today && t.due_date <= addDays(today, 30))
+    .sort((a, b) => a.due_date!.localeCompare(b.due_date!));
+  const spaces = workspaces.map((w) => ({
+    ...w,
+    open_tasks: open.filter((t) => t.workspace_id === w.id).length,
+    active_objectives: objectives.filter((o) => o.workspace_id === w.id).length,
+  }));
+  const activity = tasks
+    .filter((t) => t.status === "done" && t.completed_hours_ago !== undefined)
+    .sort((a, b) => a.completed_hours_ago! - b.completed_hours_ago!)
+    .map((t) => ({ actor: t.owner_name, verb: "completed", title: t.title, workspace_name: t.workspace_name, hours_ago: t.completed_hours_ago! }));
+  return { today, tasks, objectives, counts, focus, upcoming, spaces, activity };
+}

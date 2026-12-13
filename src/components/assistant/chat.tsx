@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { buttonClass, controlClass } from "@/components/ui";
 import { toBlocks, type Span } from "@/lib/assistant/format";
 import { MAX_MESSAGE_CHARS, MAX_MESSAGES } from "@/lib/assistant/request";
 
@@ -103,9 +104,9 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
   }
 
   return (
-    <div className="panel flex min-h-[32rem] flex-col gap-4">
+    <div className="flex min-h-[32rem] flex-col gap-6 border-t border-line-strong pt-6">
       {!connected && (
-        <p role="status" className="rounded-lg border border-warning px-3 py-2 text-sm text-warning">
+        <p role="status" className="border border-warning px-4 py-3 text-sm text-warning">
           Not connected yet: the assistant needs an Anthropic API key in the hosting settings. You can look around, but messages won&apos;t get a reply.
         </p>
       )}
@@ -115,7 +116,7 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
             <p className="text-muted">Ask about upcoming content, campaigns or what the numbers suggest. Try one of these:</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((s) => (
-                <button key={s} type="button" className="btn-secondary text-left text-sm" onClick={() => send(s)} disabled={busy}>
+                <button key={s} type="button" className={`${buttonClass("secondary", "sm")} text-left`} onClick={() => send(s)} disabled={busy}>
                   {s}
                 </button>
               ))}
@@ -124,15 +125,15 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
         ) : (
           messages.map((m, i) =>
             m.role === "user" ? (
-              <div key={i} className="max-w-[85%] self-end rounded-2xl bg-accent-soft px-4 py-2">
+              <div key={i} className="max-w-[85%] self-end bg-surface-muted px-4 py-3">
                 <span className="sr-only">You: </span>
                 {m.content}
               </div>
             ) : (
               <div key={i} className="flex max-w-[95%] flex-col gap-1">
-                <p className="flex items-center gap-2 text-xs text-muted">
-                  <span className="font-semibold text-ink">Strategy Assistant</span>
-                  <span className="rounded-full border border-control px-2 py-0.5 text-accent-ink">AI interpretation</span>
+                <p className="flex items-center gap-3">
+                  <span className="label text-ink">Assistant</span>
+                  <span className="label text-accent-ink">AI interpretation</span>
                 </p>
                 {m.content ? <Reply text={m.content} /> : <p className="text-muted">Thinking…</p>}
               </div>
@@ -154,7 +155,7 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
         }}
       >
         <label htmlFor="assistant-input" className="sr-only">
-          Message the Strategy Assistant
+          Message the assistant
         </label>
         <textarea
           id="assistant-input"
@@ -169,20 +170,20 @@ export function AssistantChat({ connected, suggestions, initialDraft }: { connec
           }}
           rows={2}
           placeholder="Ask about upcoming content…"
-          className="field min-h-[3.25rem] flex-1 resize-y"
+          className={`${controlClass} mt-0 min-h-[3.25rem] flex-1 resize-y`}
         />
         <div className="flex gap-2">
-          <button type="submit" className="btn-primary min-h-11" disabled={busy || !draft.trim()}>
+          <button type="submit" className={buttonClass("primary")} disabled={busy || !draft.trim()}>
             {busy ? "Replying…" : "Send"}
           </button>
           {messages.length > 0 && (
-            <button type="button" className="btn-secondary min-h-11" disabled={busy} onClick={() => { setMessages([]); setError(null); }}>
+            <button type="button" className={buttonClass("secondary")} disabled={busy} onClick={() => { setMessages([]); setError(null); }}>
               New chat
             </button>
           )}
         </div>
       </form>
-      <p className="text-xs text-muted">Replies are AI suggestions based on sample data. The assistant can&apos;t schedule, publish or change anything.</p>
+      <p className="text-xs text-muted">Replies are AI suggestions based on test data. The assistant can&apos;t schedule, publish or change anything.</p>
     </div>
   );
 }
