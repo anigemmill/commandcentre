@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { OiMark } from "@/components/oi-mark";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { resetDemo, setBrand } from "@/app/(app)/brand-actions";
 import { BrandDot } from "@/components/brand-dot";
 import { ReportsProvider, useReports } from "@/components/findable-reports";
@@ -36,12 +37,12 @@ function Icon({ name }: { name: NavIcon }) {
 }
 
 function Logo() {
+  // Outside In mark (brand guidelines §02). Unique clip-path ids: the logo renders in the sidebar and the phone menu.
+  const id = useId().replace(/:/g, "");
   return (
     <div className="flex items-center gap-3 px-2">
-      <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand text-on-brand">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-          <path d="M7 4v14M11 4v14M15 4v14M5 8h12M5 14h12" />
-        </svg>
+      <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface">
+        <OiMark idPrefix={`logo-${id}`} className="h-auto w-7 text-mark" />
       </span>
       <div className="min-w-0 leading-tight">
         <p className="font-medium text-ink">Te Puia Group</p>
